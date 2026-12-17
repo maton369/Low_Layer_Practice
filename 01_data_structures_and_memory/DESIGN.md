@@ -206,3 +206,43 @@ Go の slice や Rust の Vec が内部で行っていること（容量の管�
 - 10 万件の昇順の挿入で、2 のべき乗の件数ごとに不変条件と高さの上限を検査
 - `BTreeMap` と 20 万回のランダム操作、昇順の走査、範囲走査の比較
 - `src/bin/bench.rs` で AVL・`BTreeMap`・`HashMap`・ソート済み Vec の構築・検索・範囲走査を計測
+
+## 01-6 有向グラフの探索（`exercises/01-6-graph/`、Rust）
+
+設計はエージェントが書いた（`AGENTS.md` §2）。
+
+### 解決する問題
+
+グラフを連続した配列（CSR）で表し、BFS・トポロジカルソート（循環の検出）・Dijkstra を書く。依存関係の解決やルーティングで使われる探索の正しさを、参照実装（Bellman-Ford）と性質（すべての辺が順序どおり）で確かめる。
+
+### 要求仕様
+
+- `Graph::new(n, &[(u, v, w)])`（範囲外の頂点は panic）、`bfs(src)`、`dijkstra(src)`（非負の重み）、`topo_sort()`（循環があれば `Err(TopoError { stuck })`）、`neighbors(v)`
+- 辿れない頂点は `None`
+- 標準ライブラリだけ、`unsafe` なし
+
+### 設計
+
+| 判断 | 内容 | 理由 |
+|---|---|---|
+| 表現 | CSR（offsets・targets・weights の 3 本の配列） | 割り当てが少なく、辺を連続して読める。作った後に辺を変えない前提 |
+| トポロジカルソート | Kahn（入次数とキュー） | 再帰がなく、深いグラフでもスタックを使い切らない（Step 3 の予測 2） |
+| Dijkstra | std の `BinaryHeap` と lazy deletion | decrease-key がなくても O((V + E) log V) |
+| 重みのあふれ | `checked_add` で panic | 黙って折り返すと、誤った最短距離を返す（00-1） |
+
+### 不変条件
+
+`src/lib.rs` の構造体のコメント（offsets の単調性と長さ、targets の範囲）。
+
+### 代替設計
+
+| 案 | 採用しない理由 |
+|---|---|
+| `Vec<Vec<usize>>` | 辺を後から追加できるが、頂点ごとの割り当て。ベンチマークで速さを比べた（差は小さかった） |
+| 三色の DFS でトポロジカルソート | 循環の経路を示せるが再帰が深くなる。Investigate（Go）で扱う |
+| decrease-key 付きのヒープ | 位置の管理が必要。lazy deletion で十分 |
+
+### 検証方法
+
+- 小さな既知のグラフ（BFS、遠回りの方が安い Dijkstra）、Dijkstra と Bellman-Ford の比較（300 個のランダムなグラフ × 3 つの始点）、重み 1 で BFS と Dijkstra が一致、ランダムな DAG ですべての辺が順序どおり、ひし形・循環・自己ループ、空のグラフ
+- `src/bin/bench.rs` で BFS の表現による差と、Dijkstra のヒープ版と O(V²) 版を計測

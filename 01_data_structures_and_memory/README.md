@@ -16,7 +16,7 @@
 | 01-3 | ハッシュテーブル（開番地法、Go の Swiss Table map） | MIT 6.006 L4 | 完了（2026-12-17） |
 | 01-4 | ヒープ・ソート・二分探索 | MIT 6.006 L3・L5・L8 | 完了（2026-12-17） |
 | 01-5 | 木（平衡二分探索木・B-tree・トライ）とスキップリスト | MIT 6.006 L6〜7（B-tree・トライ・スキップリストは 6.006 の範囲外） | 完了（2026-12-17） |
-| 01-6 | グラフ探索（BFS・DFS・Dijkstra） | MIT 6.006 L9〜13 | 未着手 |
+| 01-6 | グラフ探索（BFS・DFS・Dijkstra） | MIT 6.006 L9〜13 | 完了（2026-12-17） |
 | 01-7 | メモリアロケーション（free list・アリーナ）と所有権（Rust）・RAII | CS:APP 9.9、OSTEP 17 | 未着手 |
 
 トピックの分け方はエージェントの案（2026-12-17）。MIT 6.006 の講義番号は OCW Spring 2020 の Lecture Videos の番号（一覧は `docs/SOURCES.md`）。講義の課題は Python なので、演習は独自に設計する。
@@ -203,4 +203,40 @@ Rust の `HashMap` の実装（hashbrown）は標準ライブラリのソース�
 | 自作の木 | 平衡化しないものを本番に置かない。連番・ソート済みの入力で試す |
 | 範囲検索・前方一致 | 順序付きの木・トライ。ハッシュ表は全件を調べることになる |
 | 検索だけ | ハッシュ表が最速（100 万件で 35〜49 ns） |
+
+## 01-6 グラフ探索（BFS・DFS・Dijkstra）
+
+### 学習目的
+
+グラフの表現と基本の探索（BFS・DFS・トポロジカルソート・Dijkstra）を、依存関係の解決・循環の検出・経路の計算という実務の問題に当てはめて説明できるようにする。循環の検出の誤りと、再帰の深さによる異常終了を、原因から調べられるようにする。
+
+### 対応する教材
+
+- MIT 6.006 Spring 2020 Lecture 9（Breadth-First Search）、10（Depth-First Search）、11（Weighted Shortest Paths）、12（Bellman-Ford）、13（Dijkstra）
+
+### 実務での例
+
+- パッケージ・ビルド・マイグレーションの依存の順序と循環の検出（Go の import cycle、Go modules）
+- デッドロックの検出（待ちグラフの循環。03 で扱う）
+- 障害の影響範囲（依存グラフでの到達範囲）、ルーティング（Dijkstra）
+
+### 演習方式（エージェントが実演）
+
+- Build: CSR のグラフと BFS・トポロジカルソート・Dijkstra（Rust、`exercises/01-6-graph/`、Bellman-Ford と照合）
+- Read: Go の `cmd/go/internal/mvs`（モジュールの依存グラフの探索）と `load.reusePackage`（import の循環の検出）
+- Investigate: 循環依存はないのに「循環依存がある」と報告される（`experiments/01-6/go/deps/`）
+
+原理と予測は `01-6_principles.md`、解説は `01-6_walkthrough.md`、要点は `KEY_POINTS.md`。
+
+### 実務への接続（Step 8）
+
+- Russ Cox「Minimal Version Selection」（2018）。解説は `01-6_walkthrough.md` §4。
+
+| 場面 | 01-6 の知識 |
+|---|---|
+| 依存の順序を決める | トポロジカルソート（Kahn）。並べられない頂点が残れば循環 |
+| 循環を検出してエラーを出す | 三色の DFS。経路（探索中の頂点の列）をエラーに含める |
+| 深いグラフ・木を再帰でたどる | 入力で深さが決まるなら明示的なスタックにする |
+| 重み付きの最短経路 | Dijkstra（非負の重み）。負の重みがあるなら Bellman-Ford |
+| ベンチマークで構造を比べる | 両方が同じデータを読み書きしているかを先に確かめる |
 
