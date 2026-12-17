@@ -57,6 +57,9 @@ RUN useradd -m -s /bin/bash "${USERNAME}" \
     && echo "${USERNAME} ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/${USERNAME}
 
 USER ${USERNAME}
+# compose.yaml の名前付きボリュームのマウント先。Docker は空のボリュームを初めて作るとき、イメージ内の同じパスの
+# 所有者をコピーする。先に learner で作っておかないと root 所有になり、go install や cargo が書き込めない。
+RUN mkdir -p /home/${USERNAME}/go /home/${USERNAME}/.cargo/registry
 ENV PATH=/usr/local/go/bin:/home/${USERNAME}/go/bin:/home/${USERNAME}/.cargo/bin:${PATH}
 
 # Rust: rustup で版を固定する。各演習ディレクトリでは rust-toolchain.toml で同じ版を指定する。

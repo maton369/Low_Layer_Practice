@@ -75,6 +75,34 @@
 
 解釈は `00-1_walkthrough.md` の後半。
 
+### Step 7: デコード速度とアロケーション（2026-12-17）
+
+条件:
+- `exercises/00-1-wire/wire_bench_test.go`、`go test -run='^$' -bench=. -benchmem -count=10`、benchstat（golang.org/x/perf v0.0.0-20261209194708-331cfee220ce）で集計
+- Docker（`lab`）、arm64、10 CPU、Go 1.27.5。ホストの他の処理と VM の影響を受けるため、絶対値ではなく同じ実行内の相対比較として扱う
+- 値は中央値。± は 95% 信頼区間の幅（benchstat の表記）
+
+仮説:
+1. 固定長は varint より速い
+2. varint のデコード時間はバイト数にほぼ比例して増える
+3. wire と encoding/binary は、アルゴリズムが同じなのでほぼ同じ速度
+
+| ベンチマーク | 時間/op | B/op | allocs/op |
+|---|---|---|---|
+| Uint32BE | 3.40ns ±2% | 0 | 0 |
+| Uvarint wire / stdlib 1B | 3.53ns ±8% / 3.41ns ±6% | 0 | 0 |
+| Uvarint wire / stdlib 2B | 3.53ns ±4% / 3.55ns ±24% | 0 | 0 |
+| Uvarint wire / stdlib 5B | 7.32ns ±11% / 4.85ns ±3% | 0 | 0 |
+| Uvarint wire / stdlib 10B | 12.63ns ±1% / 8.31ns ±5% | 0 | 0 |
+| AppendUvarint nil-dst | 17.57ns ±2% | 8 | 1 |
+| AppendUvarint reused-dst | 3.43ns ±6% | 0 | 0 |
+
+結果:
+- 仮説 1: 1〜2 バイトの varint は固定長と差がない（3.4〜3.5ns）。差が出るのは 5 バイト以上。**部分的に支持**。
+- 仮説 2: 1B と 2B は同じで、5B・10B で増える。少ないバイト数では、関数呼び出しなどの一定のコストが支配的と考えられる（推測）。**部分的に支持**。
+- 仮説 3: **棄却**。wire は 5B で 1.5 倍、10B で 1.5 倍遅い。原因は `EXERCISES.md` の Investigate 演習で調べる。
+- 戻り値のスライスを使い回すと、確保が 1 回 → 0 回になり、時間は約 1/5 になった。`Append` 形式のインターフェースにした理由（`DESIGN.md`）が計測で確かめられた。
+
 ### 解説の訂正
 
 `00-1_principles.md` §2 の「最適化なし（`-O0`）では折り返して見える」は、GCC には当てはまらなかった。観測に合わせて本文を直した。
