@@ -4,25 +4,25 @@
 
 - 計画は承認済み。Docker 環境は構築・検証済み（`docs/adr/0001-learning-environment.md`）。amd64 のエミュレーション実行用に `lab-amd64` サービスがある
 - モジュール 00（計算機システム）: 完了（00-1〜00-5）
-- モジュール 01（データ構造とメモリ）: トピックを 7 つに分けた（`01_data_structures_and_memory/README.md`）。01-1 計算量と動的配列、01-2 連結リスト・スタック・キュー・リングバッファの Step 1〜8 を終えた（Step 9 は行わない）
+- モジュール 01（データ構造とメモリ）: トピックを 7 つに分けた（`01_data_structures_and_memory/README.md`）。01-1 計算量と動的配列、01-2 連結リスト・スタック・キュー・リングバッファ、01-3 ハッシュテーブルの Step 1〜8 を終えた（Step 9 は行わない）
 - 進め方: 予測・実装・調査はエージェントが実演する。00-3 以降は理解度確認を行わず、学習者が読んで質問する（`AGENTS.md` §2）
 - push は学習者が `!` で行う（サンドボックスが `~/.ssh` を読めないため）
 
-## 01-2 の記録
+## 01-3 の記録
 
 | ファイル | 内容 |
 |---|---|
-| `01_data_structures_and_memory/01-2_principles.md` | Step 1〜3（予測 4 問。ランダムな順の連結リストは 1 要素 209 ns） |
-| `01_data_structures_and_memory/DESIGN.md`、`exercises/01-2-ring/` | Step 4〜5 Build（Rust の固定長リングバッファ、`VecDeque` と照合） |
-| `01_data_structures_and_memory/01-2_walkthrough.md` | Build・Read（Go の hchan、Rust の VecDeque）・Investigate（slice のキューの保持）・Step 8（Go 1.22 の slices.Delete） |
-| `01_data_structures_and_memory/experiments/01-2/` | 観測と Investigate のプログラム |
+| `01_data_structures_and_memory/01-3_principles.md` | Step 1〜3（予測 6 問。最大距離は平均の 60〜150 倍、削除の条件の誤り） |
+| `01_data_structures_and_memory/DESIGN.md`、`exercises/01-3-hashmap/` | Step 4〜5 Build（Rust の線形探索のハッシュ表、std と照合、理論値との比較） |
+| `01_data_structures_and_memory/01-3_walkthrough.md` | Build・Read（Go の internal/runtime/maps）・Investigate（偏った ID と identity ハッシュ）・Step 8（Go 1.24 の Swiss Table） |
+| `01_data_structures_and_memory/experiments/01-3/` | 観測と Investigate のプログラム |
 | `01_data_structures_and_memory/RESULTS.md`、`KEY_POINTS.md` | 計測と要点 |
 
-01-1 の記録は `01_data_structures_and_memory/README.md` の 01-1 の節から辿れる。
+01-1・01-2 の記録は `01_data_structures_and_memory/README.md` の各節から辿れる。
 
 ## 次にやること
 
-1. 学習者の承認を待つ。承認されたら 01-3（ハッシュテーブル: 開番地法、Go の Swiss Table map、Rust の hashbrown）を始める
+1. 学習者の承認を待つ。承認されたら 01-4（ヒープ・ソート・二分探索）を始める
 
 ## 未解決の疑問
 
