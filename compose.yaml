@@ -1,0 +1,43 @@
+# 実験環境。権限の強さでサービスを分ける。
+#   lab      : 普段の演習。ptrace（gdb / strace）と、コンテナ内ネットワークの操作（tc netem）だけを許可する
+#   lab-priv : namespace / cgroup / perf の実験用。必要なときだけ `--profile priv` で起動する
+# 複数ノードの分散システム演習（07）は、そのモジュールで別の compose ファイルを追加する。
+services:
+  lab:
+    build: .
+    image: low-layer-practice:latest
+    hostname: lab
+    volumes:
+      - .:/work
+      - go-cache:/home/learner/go
+      - cargo-registry:/home/learner/.cargo/registry
+    working_dir: /work
+    stdin_open: true
+    tty: true
+    cap_add:
+      - SYS_PTRACE # gdb / strace が他プロセスに attach するため
+      - NET_ADMIN  # tc netem で遅延・パケットロスを注入するため（このコンテナの network namespace 内に限る）
+
+  lab-priv:
+    profiles: ["priv"]
+    image: low-layer-practice:latest
+    hostname: lab-priv
+    volumes:
+      - .:/work
+    working_dir: /work
+    stdin_open: true
+    tty: true
+    # unshare・cgroup 操作・perf_event_open は既定の seccomp プロファイルとケーパビリティで拒否される。
+    # privileged ではなく必要な権限だけを足す。それでもホストの Docker VM に影響しうるので、通常の演習では使わない。
+    cap_add:
+      - SYS_ADMIN
+      - SYS_PTRACE
+      - NET_ADMIN
+      - PERFMON
+    security_opt:
+      - seccomp=unconfined
+      - apparmor=unconfined
+
+volumes:
+  go-cache:
+  cargo-registry:

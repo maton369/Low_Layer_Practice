@@ -1,0 +1,15 @@
+# 大学の課題コード（xv6-labs, cs144/imp, bustub など）はここに clone する。
+# 各講義が解答の公開を禁止しているため、このリポジトリを公開しても課題の解答が含まれないようにする。
+# 解答のバージョン管理は、各 clone 内で非公開のリモートに push する（docs/SOURCES.md の公開条件を参照）。
+/labs/
+
+# Claude Code の個人設定（サンドボックスの除外など）。マシンごとの設定のため共有しない。
+/.claude/settings.local.json
+/.claude/.cc-writes/
+
+# ビルド成果物
+target/
+build/
+*.o
+*.out
+perf.data*
