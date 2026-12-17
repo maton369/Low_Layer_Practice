@@ -3,29 +3,24 @@
 ## 現在の状態（2026-12-17）
 
 - 計画は承認済み。Docker 環境は構築・検証済み（`docs/adr/0001-learning-environment.md`）。amd64 のエミュレーション実行用に `lab-amd64` サービスがある
-- **モジュール 00（計算機システム）が完了した**（00-1〜00-5）。00-3 以降は commit 済み。push は学習者が `!` で行う
-- 00-5 コンパイル・リンク・ELF・ABI・FFI: Step 1〜8 を終えた（Step 9 は行わない）
+- モジュール 00（計算機システム）: 完了（00-1〜00-5）
+- モジュール 01（データ構造とメモリ）: トピックを 7 つに分けた（`01_data_structures_and_memory/README.md`）。01-1 計算量と動的配列の Step 1〜8 を終えた（Step 9 は行わない）
 - 進め方: 予測・実装・調査はエージェントが実演する。00-3 以降は理解度確認を行わず、学習者が読んで質問する（`AGENTS.md` §2）
+- push は学習者が `!` で行う（サンドボックスが `~/.ssh` を読めないため）
 
-## 00-5 の記録
+## 01-1 の記録
 
 | ファイル | 内容 |
 |---|---|
-| `00_computer_systems/00-5_principles.md` | Step 1〜3（予測 7 問。BIND_NOW が既定、cgo は 28〜41 倍） |
-| `00_computer_systems/DESIGN.md`、`exercises/00-5-elfread/` | Step 4〜5 Build（Go の ELF リーダー、`debug/elf` と照合） |
-| `00_computer_systems/00-5_walkthrough.md` | Build・Read（`runtime/cgocall.go`）・Investigate（ABI の破壊）・Step 8（Rust の C-unwind） |
-| `00_computer_systems/experiments/00-5/` | 観測と Investigate のスクリプト |
-| `00_computer_systems/RESULTS.md`、`KEY_POINTS.md` | 計測と要点 |
+| `01_data_structures_and_memory/01-1_principles.md` | Step 1〜3（予測 7 問。realloc は +4096 でも速かった） |
+| `01_data_structures_and_memory/DESIGN.md`、`exercises/01-1-vec/` | Step 4〜5 Build（C の動的配列） |
+| `01_data_structures_and_memory/01-1_walkthrough.md` | Build・Read（Go の nextslicecap、Rust の grow_amortized）・Investigate（slice の共有）・Step 8（CL 347917） |
+| `01_data_structures_and_memory/experiments/01-1/` | 観測と Investigate のプログラム |
+| `01_data_structures_and_memory/RESULTS.md`、`KEY_POINTS.md` | 計測と要点 |
 
 ## 次にやること
 
-1. 学習者の承認を待つ。承認されたらモジュール 01（データ構造とメモリ）を始める（`docs/CURRICULUM.md`）
-2. モジュール 00 が終わったので、AI トラックの AI 00（GPU Architecture）を始められる（`docs/CURRICULUM.md` §5）。別リポジトリ `/Users/maton/dev/ai-infrastructure-practice/` で、学習者が始めると言ったとき
-
-## 計画の追加（2026-12-17）
-
-- AI Infrastructure / ML Systems のトラックを、別リポジトリの後続トラックとして計画に加えた（`docs/adr/0002-ai-infrastructure-track.md`、`docs/CURRICULUM.md` §5）。最初の AI 00 は、このリポジトリの 00 が終わった後に始める
-- AI トラックの開始時に行うこと: 講義・OSS の版の調査、サンドボックス外での Metal・MLX・MPS の確認、演習の進め方の確認
+1. 学習者の承認を待つ。承認されたら 01-2（連結リスト・スタック・キュー・リングバッファ）を始める
 
 ## 未解決の疑問
 

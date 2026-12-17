@@ -10,6 +10,7 @@
 
 - 最新の開講: Spring 2026 として 6.1210 が載っている（https://eecsis.mit.edu/who_is_teaching_what.pcgi?semester=S&year=2026）。現行の講義サイトは未確認
 - 独学に使う教材: OCW Spring 2020 https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/（CC BY-NC-SA 4.0）
+- 講義の番号と題名（2026-12-17、https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/video_galleries/lecture-videos/）: 1 Algorithms and Computation、2 Data Structures and Dynamic Arrays、3 Sets and Sorting、4 Hashing、5 Linear Sorting、6 Binary Trees, Part 1、7 Binary Trees, Part 2: AVL、8 Binary Heaps、9 Breadth-First Search、10 Depth-First Search、11 Weighted Shortest Paths、12 Bellman-Ford、13 Dijkstra、14 APSP and Johnson、15〜18 Dynamic Programming（Part 1〜4）、19 Complexity、20 Course Review、21 Algorithms—Next Steps
 - 課題: Problem Set 0〜8。問題・解答 PDF、Python テンプレートがある
 - 言語: Python 3 が前提。教科書は CLRS（必須ではない）
 - 内容: 計算量解析、配列・ソート・ハッシュ・二分木・AVL・二分ヒープ、BFS・DFS・Bellman-Ford・Dijkstra・Johnson、動的計画法
