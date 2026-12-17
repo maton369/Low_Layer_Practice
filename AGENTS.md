@@ -39,7 +39,7 @@
 
 使用言語は C、C++、Rust、Go。原理を学ぶ自作演習では各言語の標準ライブラリだけを使う。実務演習では OSS・外部ライブラリを使ってよい。
 
-- C: `-std=c17 -Wall -Wextra -Wpedantic -Werror -g -fsanitize=address,undefined -fno-omit-frame-pointer`
+- C: `-std=c17 -Wall -Wextra -Wpedantic -Werror -g -fsanitize=address,undefined,float-cast-overflow -fno-omit-frame-pointer`（GCC の `undefined` には浮動小数点→整数の範囲外変換の検査が含まれないため `float-cast-overflow` を明示する。00-2 の RESULTS で確認）
 - C++: `-std=c++20`（課題が指定する場合はその標準）。警告と Sanitizer は C と同じ。所有権は RAII とスマートポインタで表し、生の `new` / `delete` を使う場合は理由を書く。
 - Rust: `cargo clippy -- -D warnings` と `cargo test`。`unsafe` は必要な場合だけ使い、各ブロックに `// SAFETY:` で守る不変条件を書く。
 - Go: `go vet` と `go test -race`。
