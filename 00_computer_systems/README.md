@@ -17,7 +17,7 @@
 | 00-2 | 浮動小数点 | CS:APP 2.4 | 完了（2026-12-17） |
 | 00-3 | アセンブリ・レジスタ・スタックフレーム・呼び出し規約・gdb | CS:APP 3 章 | 完了（2026-12-17） |
 | 00-4 | メモリ配置・アラインメント・CPU キャッシュと局所性 | CS:APP 3.9、5〜6 章、15-213 cachelab | 完了（2026-12-17） |
-| 00-5 | コンパイル・リンク・ELF・ABI・FFI・name mangling と vtable | CS:APP 7 章 | 未着手 |
+| 00-5 | コンパイル・リンク・ELF・ABI・FFI・name mangling と vtable | CS:APP 7 章 | 完了（2026-12-17） |
 
 ## 00-1 整数の表現・ビット演算・エンディアン・文字エンコーディング
 
@@ -215,4 +215,43 @@ StreamID: binary.BigEndian.Uint32(buf[5:]) & (1<<31 - 1),
 | 2 次元データの走査 | 置き方（行優先）と同じ順に読む。列の順は大きなデータで数十倍遅い |
 | 連結リスト・木・map の大量のノード | ポインタをたどる読み込みはプリフェッチが効かず、1 回ごとに DRAM の待ち（約 100 ns 以上）になりうる |
 | 「この最適化は速いはず」 | ブロック化のように、ハードウェア次第で効かないことがある。前後で計測する |
+
+## 00-5 コンパイル・リンク・ELF・ABI・FFI・name mangling と vtable
+
+### 学習目的
+
+ソースコードが実行ファイルになり、メモリに読み込まれて動き出すまで（コンパイル・リンク・ELF・動的リンク）を説明できるようにする。リンクエラー、共有ライブラリの版の不一致、言語間の呼び出し（cgo・Rust の FFI）の不具合とコストを、シンボル・再配置・ABI から調べられるようにする。
+
+### 対応する教材
+
+- CS:APP 3rd ed. 7 章（リンク: シンボルの解決、再配置、静的ライブラリ、共有ライブラリ、PLT・GOT、interposition）
+- CMU 15-213 の Linking の講義。課題は使わず、独自の演習にした
+
+### 実務での例
+
+- `undefined reference`・`multiple definition` のリンクエラー、静的ライブラリの順序
+- コンテナのベースイメージや OS のパッケージを更新したら、再ビルドしていないバイナリが壊れる（ABI 互換性）
+- Go の静的リンク（scratch や distroless のイメージで動く理由）と、cgo を有効にしたときの libc への依存
+- `LD_PRELOAD` によるメモリアロケータの差し替え（jemalloc・tcmalloc）とプロファイリング
+
+### 演習方式（エージェントが実演、`AGENTS.md` §2）
+
+- Build: ELF64 のヘッダ・セクション・シンボルを読む小さなリーダー（Go、`exercises/00-5-elfread/`、`debug/elf` と照合）
+- Read: Go の `runtime/cgocall.go`（cgo の呼び出しで何が起きるか）
+- Investigate: ライブラリを更新したら、再ビルドしていないアプリが壊れた（ABI の破壊、`experiments/00-5/investigate/`）
+
+原理と予測は `00-5_principles.md`、解説は `00-5_walkthrough.md`、要点は `KEY_POINTS.md`。
+
+### 実務への接続（Step 8）
+
+- Rust の `C-unwind` ABI（RFC 2945、Rust 1.71・1.81）。解説は `00-5_walkthrough.md` §4。
+
+| 場面 | 00-5 の知識 |
+|---|---|
+| `undefined reference` | 定義がリンクされていないか、静的ライブラリの順序が逆。`nm` で U と T を確かめる |
+| ライブラリの更新後に、再ビルドしていないバイナリが落ちる・値がおかしい | ABI の破壊を疑う。`ldd` で読み込まれた版、デバッグ情報で構造体の配置を比べる |
+| `libfoo.so.N: cannot open shared object file` | soname の版の不一致。古い版を残すか、再ビルドする |
+| Go のバイナリを scratch イメージで動かす | cgo なしなら静的リンク。cgo（`net`・`os/user` が使うことがある）を有効にすると libc が必要 |
+| cgo・FFI の性能 | 1 回の呼び出しが数十 ns。細かい呼び出しをまとめる |
+| C++ のシンボル名が読めない | `c++filt` で mangling を戻す |
 

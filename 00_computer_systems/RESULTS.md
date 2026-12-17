@@ -308,3 +308,52 @@
 - 観測した事実: 書き込みの衝突（偽共有）は 8 バイト間隔では起き、同じ 128 バイト区画の 0 と 64 では起きなかった。stride の曲がり角は 128 バイトだった。
 - 解釈（推測）: コア間の一貫性の単位は 64 バイトで、読み込みでは隣のラインも一緒に運ばれる（crossbeam が Intel について書いている「64 バイトのラインを 2 本ずつ運ぶ空間プリフェッチャ」と同じ形）と考えると、両方の観測を説明できる。Go の `internal/cpu` は「Apple Silicon（M1）のラインは 128 バイト」としていて、この解釈と食い違う。VM を通した計測であること、ハードウェアカウンタがないことから、どちらかは決められない。
 - 64 バイト間隔の 4・8 並列が 128 バイト間隔より遅い理由は分からない（0 と 64 の 2 つでは遅くならないため、単純な偽共有では説明できない）。
+
+## 00-5 コンパイル・リンク・ELF・ABI・FFI（2026-12-17）
+
+### 条件
+
+- Docker `lab`（aarch64）。gcc / g++ 15.2.0、GNU ld 2.46、glibc 2.43、Go 1.27.5、rustc 1.100.1
+- 実行: `experiments/00-5/run.sh`、`experiments/00-5/investigate/run.sh`、`exercises/00-5-elfread/`（`go test -race`）
+
+### 結果
+
+| 観測 | 結果 |
+|---|---|
+| プリプロセス後の行数 | 859 行（main.c は 16 行） |
+| main.o のシンボル | `T main`、`D counter`、`B zeroed`、`R greeting`、`U add`、`U __printf_chk`。`static` の `hidden`・`twice` は `-O1` で消えた |
+| 再配置 | `R_AARCH64_CALL26 add`、`ADR_PREL_PG_HI21` + `LDST32_ABS_LO12_NC`（.data・.bss）など |
+| リンク後 | `bl 7fc <add>`、`bl 640 <__printf_chk@plt>` |
+| セグメント | `LOAD R E`、`LOAD RW`、`GNU_STACK RW`、`GNU_RELRO R`、PIE |
+| 動的セクション | `NEEDED libc.so.6`、`FLAGS BIND_NOW`、`FLAGS_1 NOW PIE`。起動時の解決 94 件 |
+| 静的ライブラリの順序 | `-lutil main.o` は `undefined reference to 'add'`、`main.o -lutil` は成功 |
+| 同じ関数を 2 つ | `multiple definition of 'add'` |
+| `LD_PRELOAD` の malloc カウンタ | `ls /` 1302 回、自作の prog 1 回、Go の hello（静的リンク）は出力なし |
+| C++ の mangling | `_ZN3geo5scaleEdi` = `geo::scale(double, int)`、`_ZN3geo5scaleEdd`、`_ZTVN3geo4RectE` = vtable for geo::Rect |
+| vtable（Rect） | 6 項目: offset-to-top、typeinfo、デストラクタ 2 つ、`area`、`name` |
+| 仮想呼び出し | `ldr x1, [x0]` → `ldr x1, [x1, #16]` → `blr x1` |
+| Rust staticlib を C から | `rl_count_byte`・`rl_plain` がそのままの名前で出た。`count('s')=4 plain(7)=21`、実行ファイル 70808 バイト |
+| cgo の呼び出し | Go 1.45〜1.93 ns/回、cgo 53〜60 ns/回（28〜41 倍）。cgo のバイナリは `NEEDED libc.so.6` |
+
+### Investigate: ABI の破壊（`experiments/00-5/investigate/`）
+
+| 構成 | 出力 |
+|---|---|
+| 1.0 でビルドしたアプリ + ライブラリ 1.0 | `w=3 h=4 area=12` |
+| 同じアプリ + ライブラリ 1.1（同じ soname） | `*** stack smashing detected ***`、exit=134 |
+| スタックプロテクタなしのアプリ + 1.1 | `w=1 h=3 area=12`（黙って間違える） |
+| ASan 付きのアプリ + 1.1 | `w=1 h=3 area=12`（検出されない） |
+| soname を .so.2 に上げ、.so.1 を残す | 古いアプリは .so.1 で正常 |
+| .so.1 を削除 | `libshape.so.1: cannot open shared object file`、exit=127 |
+| 不透明型の API で 1.0 → 1.1 に差し替え | 両方 `w=3 h=4 area=12` |
+
+`gdb` の `ptype /o struct shape`: アプリ側は 8 バイト（w@0 h@4）、ライブラリ 1.1 側は 12 バイト（kind@0 w@4 h@8）。
+
+### Build: ELF リーダー
+
+- テスト 3 件成功（ヘッダとセクション、シンボル 2261 件、不正入力 6 件）。Red（スタブで全件失敗）→ Green
+- 途中で分かったこと:
+  - `go test` が実行するテストバイナリには `.symtab` がなかった。`go test -c` と `go build` の出力にはあった（どのフラグによるかは確かめていない）
+  - Go のリンカは `.debug_*` セクションを圧縮する（`SHF_COMPRESSED`）。`debug/elf` の `Size` は展開後、`FileSize` がファイル上の大きさ
+  - テストで不正値の例に使った `e_shstrndx = 0xFFFF` は SHN_XINDEX（予約値）だったので 0x7FFF に直した
+- Ubuntu の `/bin/ls` は `.symtab` がなく（strip 済み、`.gnu_debuglink` あり）、`ErrNoSymbols` を返した

@@ -3,23 +3,24 @@
 ## 現在の状態（2026-12-17）
 
 - 計画は承認済み。Docker 環境は構築・検証済み（`docs/adr/0001-learning-environment.md`）。amd64 のエミュレーション実行用に `lab-amd64` サービスがある
-- 00-1〜00-3: 完了。00-3 は commit 済み（`fcb9faa`）。push は学習者が `!` で行う
-- 00-4 メモリ配置・アラインメント・CPU キャッシュと局所性: Step 1〜8 を終えた（Step 9 は行わない）。commit 済み（push は学習者が `!` で行う）
+- **モジュール 00（計算機システム）が完了した**（00-1〜00-5）。00-3 以降は commit 済み。push は学習者が `!` で行う
+- 00-5 コンパイル・リンク・ELF・ABI・FFI: Step 1〜8 を終えた（Step 9 は行わない）
 - 進め方: 予測・実装・調査はエージェントが実演する。00-3 以降は理解度確認を行わず、学習者が読んで質問する（`AGENTS.md` §2）
 
-## 00-4 の記録
+## 00-5 の記録
 
 | ファイル | 内容 |
 |---|---|
-| `00_computer_systems/00-4_principles.md` | Step 1〜3（予測 6 問。stride の曲がり角は 128 バイトで getconf の 64 と食い違い） |
-| `00_computer_systems/DESIGN.md`、`exercises/00-4-matmul/` | Step 4〜5 Build（行列積。ブロック化は ikj より速くならなかった） |
-| `00_computer_systems/00-4_walkthrough.md` | Build・Read（Go runtime のパディング）・Investigate（偽共有）・Step 8（crossbeam の CachePadded） |
-| `00_computer_systems/experiments/00-4/` | 観測と Investigate のプログラム |
+| `00_computer_systems/00-5_principles.md` | Step 1〜3（予測 7 問。BIND_NOW が既定、cgo は 28〜41 倍） |
+| `00_computer_systems/DESIGN.md`、`exercises/00-5-elfread/` | Step 4〜5 Build（Go の ELF リーダー、`debug/elf` と照合） |
+| `00_computer_systems/00-5_walkthrough.md` | Build・Read（`runtime/cgocall.go`）・Investigate（ABI の破壊）・Step 8（Rust の C-unwind） |
+| `00_computer_systems/experiments/00-5/` | 観測と Investigate のスクリプト |
 | `00_computer_systems/RESULTS.md`、`KEY_POINTS.md` | 計測と要点 |
 
 ## 次にやること
 
-1. 学習者の承認を待つ。承認されたら 00-5（コンパイル・リンク・ELF・ABI・FFI・name mangling と vtable）を始める。00 の最後のトピック
+1. 学習者の承認を待つ。承認されたらモジュール 01（データ構造とメモリ）を始める（`docs/CURRICULUM.md`）
+2. モジュール 00 が終わったので、AI トラックの AI 00（GPU Architecture）を始められる（`docs/CURRICULUM.md` §5）。別リポジトリ `/Users/maton/dev/ai-infrastructure-practice/` で、学習者が始めると言ったとき
 
 ## 計画の追加（2026-12-17）
 

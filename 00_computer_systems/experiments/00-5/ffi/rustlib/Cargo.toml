@@ -1,0 +1,10 @@
+[package]
+name = "rustlib"
+version = "0.1.0"
+edition = "2024"
+
+# C から静的にリンクするため staticlib（librustlib.a）を作る。
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
