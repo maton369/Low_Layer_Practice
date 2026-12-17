@@ -215,7 +215,7 @@ flowchart LR
 
 ## 5. 後続トラック: AI Infrastructure / ML Systems（別リポジトリ）
 
-2026-12-17 に学習者の指示で追加。別リポジトリ `ai-infrastructure-practice/` で進める理由は `docs/adr/0002-ai-infrastructure-track.md`。講義・OSS の版の調査は、トラックの開始時に行う（未実施）。
+2026-12-17 に学習者の指示で追加。別リポジトリ `ai-infrastructure-practice/` で進める理由は `docs/adr/0002-ai-infrastructure-track.md`。講義・OSS の版の調査は、トラックの開始時に行う（未実施）。同じ内容と学習者の元の指示を、AI トラック側の `/Users/maton/dev/ai-infrastructure-practice/PLAN.md` にもまとめた。AI トラックでは `PLAN.md` を正とし、この節は開始時期の確認に使う。
 
 ### 開始時期と前提
 

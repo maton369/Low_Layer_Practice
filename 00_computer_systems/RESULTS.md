@@ -185,3 +185,48 @@
 | 自作 1MiB テキストの flate 出力（レベル 1〜9） | 全レベル一致 | 全レベル一致 |
 
 考察: 関数の出力はアーキテクチャで違うが、この入力では圧縮結果を変えるほどではなかった。Issue の報告者の入力では変わる（未確認、Issue 本文による）。
+
+## 00-3 アセンブリ・呼び出し規約・スタックフレーム（2026-12-17）
+
+### 条件
+
+- Docker `lab`（aarch64、Ubuntu 26.04）。gcc 15.2.0、clang 21.1.8、Go 1.27.5、rustc 1.100.1
+- x86-64 は `clang --target=x86_64-linux-gnu -DNO_MAIN -O1 -S` で生成して読んだだけ（実行していない）
+- 実行: `experiments/00-3/run.sh`、`experiments/00-3/investigate/run.sh`、`exercises/00-3-asm/run.sh`
+
+### 結果
+
+| 観測 | AArch64（gcc -O1） | x86-64（clang -O1） | Go（arm64） | Rust（arm64、-O） |
+|---|---|---|---|---|
+| 引数 3 個 | x0〜x2 | rdi, rsi, rdx | R0〜R2 | x0〜x2（`extern "C"`） |
+| 引数 9・10 個目 | `[sp]`・`[sp+8]` | 7 個目から `8(%rsp)`〜 | — | — |
+| 呼び出しをまたぐ値 | x19（保存・復元） | rbx（push・pop） | スタック（`main.x(FP)`） | — |
+| 24 バイトの構造体の戻り値 | x8 が指す先 | rdi が指す先、rax にアドレス | — | — |
+| 戻り値 2 個 | — | — | R0・R1 | x0・x1（タプル。Rust ABI は不安定） |
+| 割り算の検査 | — | — | `b == 0` だけ | `b == 0` と `MIN / -1` |
+| プロローグ | `stp x29, x30, [sp, #-N]!` | `push`（必要なときだけ） | スタック伸長の検査 + R30・R29 の保存 | `stp x29, x30` |
+
+- gcc -O1 の AArch64 は `fact` を再帰のまま残し、clang -O1 の x86-64 はループに変換した（末尾でない再帰でも、掛け算の結合則を使って変換できる）。
+- Ubuntu の gcc（arm64）の既定の出力には `paciasp`（ポインタ認証）がなかった。一方、glibc は gdb のバックトレースに `[PAC]` と表示され、ポインタ認証付きでビルドされている。
+- gdb: `fact(1)` で止めると、x29 の連鎖は `[前の x29, fact+32]` × 3 → `[…, main+…]` とたどれた。
+
+### Build（`exercises/00-3-asm/`）
+
+- gcc・clang × `-O0`・`-O2`、ASan・UBSan 付きで全テスト成功（乱数 1000 回、計 18471 要素）
+- Red: 実装前はリンクエラー（`undefined reference to sum_u64`）
+- 保存を省いた版（`-DBROKEN_NO_SAVE`）: `-O0`・`-O2` とも ASan が SEGV を検出して失敗（WRITE / READ）。テストは規約違反を検出できる
+
+### Investigate（`experiments/00-3/investigate/`）
+
+| 構成 | 40 文字の入力 |
+|---|---|
+| `-U_FORTIFY_SOURCE -fno-stack-protector` | 何も表示されず exit=135（SIGBUS）。`stdbuf -oL` では `name: …`・`handled` の後に SIGBUS。pc = 0x0041414141414141 |
+| Ubuntu の既定（`_FORTIFY_SOURCE=3`、`-fstack-protector-strong`） | `*** buffer overflow detected ***`、exit=134 |
+| `-U_FORTIFY_SOURCE` のみ | `*** stack smashing detected ***`、exit=134。フレームの配置が変わり、canary が `[sp+24]`、`[x29, x30]` が `[sp+32]` |
+| ASan | `stack-buffer-overflow`、`WRITE of size 41`、`[32, 48) 'buf'` |
+| 修正版（`fixed.c`） | `name too long (max 15)`、exit=1。15 文字は正常 |
+
+### 考察
+
+- 観測した事実: AArch64 の gcc（スタックプロテクタなし）は `[x29, x30]` をフレームの最下部に置くため、ローカル配列のあふれは呼び出し元のフレームを壊し、症状は 1 つ上の関数の `ret` で出た。
+- 推測: SIGBUS は分岐先の 4 バイト境界違反、pc の上位 8 ビットが 0 なのは Top Byte Ignore による（カーネルのソースは未確認）。

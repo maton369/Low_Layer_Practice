@@ -17,7 +17,7 @@
 
 ## 決定
 
-1. AI トラックは別リポジトリ `ai-infrastructure-practice/` で進める。言語・環境・計測の規約はそのリポジトリの `AGENTS.md` に書く。
+1. AI トラックは別リポジトリ `ai-infrastructure-practice/`（ローカルでは `/Users/maton/dev/ai-infrastructure-practice/`。計画は同ディレクトリの `PLAN.md`）で進める。言語・環境・計測の規約はそのリポジトリの `AGENTS.md` に書く。
 2. このリポジトリのモジュールを前提として、AI トラックのモジュールを途中から並行して始める。開始時期は `docs/CURRICULUM.md` §5 の表に従う。
 3. 重複する内容はこのリポジトリの成果を再利用し、AI トラックでは GPU・AI に固有の部分だけを扱う（§5 の「重複の扱い」）。
 
