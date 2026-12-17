@@ -14,7 +14,7 @@
 | 01-1 | 計算量と動的配列（償却解析、Go の slice、Rust の Vec） | MIT 6.006 L2（Data Structures and Dynamic Arrays）、CS:APP 9.9 | 完了（2026-12-17） |
 | 01-2 | 連結リスト・スタック・キュー・リングバッファ | MIT 6.006 L2 | 完了（2026-12-17） |
 | 01-3 | ハッシュテーブル（開番地法、Go の Swiss Table map） | MIT 6.006 L4 | 完了（2026-12-17） |
-| 01-4 | ヒープ・ソート・二分探索 | MIT 6.006 L3・L5・L8 | 未着手 |
+| 01-4 | ヒープ・ソート・二分探索 | MIT 6.006 L3・L5・L8 | 完了（2026-12-17） |
 | 01-5 | 木（平衡二分探索木・B-tree・トライ）とスキップリスト | MIT 6.006 L6〜7（B-tree・トライ・スキップリストは 6.006 の範囲外） | 未着手 |
 | 01-6 | グラフ探索（BFS・DFS・Dijkstra） | MIT 6.006 L9〜13 | 未着手 |
 | 01-7 | メモリアロケーション（free list・アリーナ）と所有権（Rust）・RAII | CS:APP 9.9、OSTEP 17 | 未着手 |
@@ -130,4 +130,40 @@ Rust の `HashMap` の実装（hashbrown）は標準ライブラリのソース�
 | map の反復順序 | Go では毎回変わる。順序が必要ならキーをソートする |
 | 少数の固定のキー | 8 個以下なら slice の線形探索でもよい |
 | 平均は速いのに一部のリクエストが遅い | 探索長の最大値（テール）を見る |
+
+## 01-4 ヒープ・ソート・二分探索
+
+### 学習目的
+
+優先度付きキュー（ヒープ）、ソート、二分探索の計算量と、それが成り立つ前提（入力の並び、比較関数の一貫性、整数の幅）を説明できるようにする。標準ライブラリのソートが教科書のアルゴリズムをどう組み合わせているかを読めるようにする。
+
+### 対応する教材
+
+- MIT 6.006 Spring 2020 Lecture 3（Sets and Sorting）、Lecture 5（Linear Sorting）、Lecture 8（Binary Heaps）
+
+### 実務での例
+
+- タイマー・スケジューラ・上位 k 件（ヒープ。Go の runtime のタイマー）
+- ランキングや一覧の並べ替えで、NaN や不整合な比較関数のために順序が崩れる
+- 二分探索の境界・中央の計算の誤り
+
+### 演習方式（エージェントが実演）
+
+- Build: 二分ヒープ・ヒープソート・二分探索（Rust、`exercises/01-4-heap/`、比較回数で O(n) の構築を確認）
+- Read: Go の `pdqsortOrdered`、runtime のタイマーのヒープ、Rust の `sort_by` の契約
+- Investigate: ある日のランキングだけ順序が崩れる（`experiments/01-4/go/nansort/`）
+
+原理と予測は `01-4_principles.md`、解説は `01-4_walkthrough.md`、要点は `KEY_POINTS.md`。
+
+### 実務への接続（Step 8）
+
+- Joshua Bloch「Nearly All Binary Searches and Mergesorts are Broken」（2006）。解説は `01-4_walkthrough.md` §4。
+
+| 場面 | 01-4 の知識 |
+|---|---|
+| 浮動小数点のキーで並べる | `cmp.Compare`・`total_cmp` を使う。NaN を事前に除く |
+| 比較関数を自分で書く | 推移律を満たすか。複数のキーは `cmp.Or` などで順に比べる |
+| 上位 k 件・期限の近い順 | ヒープ。全体をソートするより O(n log k) で済む |
+| 大きなソート済み配列の検索 | 二分探索は 1 回数百 ns になりうる。検索が多いならハッシュ表か B-tree |
+| 自前の二分探索 | 不変条件で書く。中央は `lo + (hi - lo) / 2`。標準の関数（`slices.BinarySearch`・`partition_point`）を優先する |
 
