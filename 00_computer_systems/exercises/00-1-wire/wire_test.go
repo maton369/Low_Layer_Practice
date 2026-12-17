@@ -118,6 +118,8 @@ func TestUvarintErrors(t *testing.T) {
 		{"nine continuation bytes", bytes.Repeat([]byte{0x80}, 9), ErrTruncated},
 		// 10 バイト目には uint64 の最上位 1 ビットしか入らない。
 		{"10th byte is 2", append(bytes.Repeat([]byte{0xFF}, 9), 0x02), ErrOverflow},
+		// 10 バイト目に継続ビットがあれば、後に何が来ても収まらない。入力がそこで終わっていても ErrTruncated ではない。
+		{"10th byte has continuation", append(bytes.Repeat([]byte{0xFF}, 9), 0x80), ErrOverflow},
 		{"11 bytes", append(bytes.Repeat([]byte{0x80}, 10), 0x01), ErrOverflow},
 	}
 	for _, c := range cases {

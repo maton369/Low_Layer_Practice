@@ -53,19 +53,25 @@ func AppendUvarint(dst []byte, v uint64) []byte {
 // 失敗時は n = 0 で、ErrTruncated か ErrOverflow を返す。どんな入力でも panic しない。
 // 最短でない表現（例: 81 00）も受け付ける。
 func Uvarint(src []byte) (v uint64, n int, err error) {
+	// シフト量は uint の累積変数にする。int の式（7*i）だと、Go の「負のシフト量は panic」という規則のために
+	// 符号の検査と panic 呼び出しが挿入され、乗算も毎周行われる（00-1 Investigate、RESULTS.md）。
+	var s uint
 	for i, b := range src {
-		// 検査はシフトより前に行う。Go では 64 以上のシフトは 0 になるだけで失敗しないため、
-		// 検査しないと 11 バイト目以降や 10 バイト目の上位ビットが黙って捨てられ、壊れた入力を受け入れてしまう。
-		if i == MaxVarintLen64 {
-			return 0, 0, ErrOverflow
-		}
-		if i == MaxVarintLen64-1 && b > 1 { // 10 バイト目に入るのは uint64 の最上位ビット（63 = 7*9）の 1 ビットだけ
-			return 0, 0, ErrOverflow
-		}
-		v |= uint64(b&0x7F) << (7 * i)
 		if b < 0x80 { // 継続ビットが 0: このバイトで終わり
-			return v, i + 1, nil
+			// 10 バイト目に入るのは uint64 の最上位ビット（63 = 7*9）の 1 ビットだけ。
+			if i == MaxVarintLen64-1 && b > 1 {
+				return 0, 0, ErrOverflow
+			}
+			return v | uint64(b)<<s, i + 1, nil
 		}
+		// 10 バイト目に継続ビットがあれば、後に何が来ても uint64 に収まらない。ここで止めるので i は 10 に達せず、
+		// シフト量 s は最大 63 に収まる（Go では 64 以上のシフトは 0 になるだけで失敗しないので、止めないと
+		// 上位ビットを黙って捨てて壊れた入力を受け入れる）。比較は毎周 1 回で、encoding/binary の i == 10 と同じ回数。
+		if i == MaxVarintLen64-1 {
+			return 0, 0, ErrOverflow
+		}
+		v |= uint64(b&0x7F) << s
+		s += 7
 	}
 	// 継続ビットが 1 のまま入力が尽きた（空の入力もここに来る）。
 	return 0, 0, ErrTruncated

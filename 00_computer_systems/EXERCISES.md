@@ -64,6 +64,8 @@ go test -run='^$' -fuzz=FuzzUvarintNoPanic -fuzztime=30s ./...   # 全部通っ�
 
 ## 00-1 Investigate: 同じアルゴリズムなのに遅い
 
+状態: 学習者の依頼でエージェントが実演した（2026-12-17）。解説は `00-1_walkthrough.md` の「Investigate の解説」。自分で試す場合は、解説を読む前に下の手順を進める（最初の版のコードは解説の前半にある）。
+
 ### 症状
 
 `RESULTS.md` の Step 7 の計測で、`wire.Uvarint` は 10 バイトの入力で `encoding/binary.Uvarint` より約 1.5 倍遅かった（12.6ns と 8.3ns）。1〜2 バイトでは差がない。

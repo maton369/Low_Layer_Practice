@@ -13,7 +13,7 @@
 
 | # | トピック | 主な参照 | 状態 |
 |---|---|---|---|
-| 00-1 | 整数の表現・ビット演算・エンディアン・文字エンコーディング | CS:APP 2.1〜2.3、15-213 datalab | 進行中 |
+| 00-1 | 整数の表現・ビット演算・エンディアン・文字エンコーディング | CS:APP 2.1〜2.3、15-213 datalab | 完了（2026-12-17） |
 | 00-2 | 浮動小数点 | CS:APP 2.4 | 未着手 |
 | 00-3 | アセンブリ・レジスタ・スタックフレーム・呼び出し規約・gdb | CS:APP 3 章 | 未着手 |
 | 00-4 | メモリ配置・アラインメント・CPU キャッシュと局所性 | CS:APP 3.9、5〜6 章、15-213 cachelab | 未着手 |
@@ -54,3 +54,38 @@
 - Build: バイナリエンコーダ・デコーダ（固定長ビッグエンディアン、varint）を Rust か Go で作る
 - Read: Go `encoding/binary`（`varint.go`）、Rust の `to_be_bytes` / `from_le_bytes`
 - Investigate: 整数オーバーフローを含むコードの不具合を、Sanitizer と境界値テストで特定する
+
+実施した内容（2026-12-17）: Build は Go で行い、学習者の選択でエージェントが実演した。Investigate は予定を変え、Step 7 で見つかった「wire.Uvarint が標準ライブラリより遅い」問題を調べた。記録は `00-1_walkthrough.md`、`RESULTS.md`。
+
+### 実務への接続（Step 8）
+
+**Go の HTTP/2 のフレームヘッダ**（Go 1.27.5 `src/net/http/internal/http2/frame.go` 251〜263 行目、`readFrameHeader`）
+
+```go
+Length:   (uint32(buf[0])<<16 | uint32(buf[1])<<8 | uint32(buf[2])),
+StreamID: binary.BigEndian.Uint32(buf[5:]) & (1<<31 - 1),
+```
+
+- HTTP/2 のフレームヘッダは 9 バイトで、長さ 24 ビット・種類 8 ビット・フラグ 8 ビット・予約 1 ビット・ストリーム ID 31 ビットが、ネットワークバイト順で並ぶ（RFC 9113 §4.1）。
+- 24 ビットの長さは `encoding/binary` に対応する関数がないので、`wire.Uint32BE` と同じ「uint32 に広げてシフトして OR」を手で書いている。
+- ストリーム ID は 4 バイトを読んでから、`& (1<<31 - 1)` で最上位の予約ビットを消している（マスク）。
+- ヘッダを読むバッファは `sync.Pool`（`fhBytes`）から借りて返している。Step 7 で測った「バッファを使い回すと確保が 0 回になる」と同じ考え方を、リクエストごとに何度も呼ばれる場所に使っている。
+- 普段 Go で書く HTTP サーバーも、HTTP/2 で受けた通信はこの関数を通っている。
+
+**HTTP/3 の varint は別の形式**（`src/vendor/golang.org/x/net/internal/http3/varint.go`）
+
+- QUIC と HTTP/3 の可変長整数は、先頭バイトの上位 2 ビットで全体の長さ（1・2・4・8 バイト）を表す（RFC 9000 §16）。
+- これは `DESIGN.md` の代替設計で比べた「先頭バイトで長さを示す形式」にあたる。LEB128 と違い、1 バイト目を読めば長さが分かる。
+- 用途によって、同じ「可変長の整数」でも違う設計が選ばれている。
+
+**Issue と変更履歴**: Go Issue #41185（`Uvarint` が入力全体を読みうる）は、`00-1_walkthrough.md` の後半で読んだ。
+
+**普段の Web 開発で出てくる場面**
+
+| 場面 | 00-1 の知識 |
+|---|---|
+| JSON で 64 ビット整数の ID を返す API | JavaScript の Number は 2^53 を超える整数を正確に表せない（Q6）。ID を文字列で返す設計になっている理由 |
+| 「名前は 10 文字まで」の検証 | JavaScript の `length`（UTF-16）、Go の `len`（UTF-8 のバイト数）、rune 数、書記素クラスタで結果が違う（principles §6） |
+| gRPC / protobuf | 整数は varint、`sint32`/`sint64` は ZigZag（https://protobuf.dev/programming-guides/encoding/） |
+| C/C++ で書かれたライブラリ（cgo、ネイティブ拡張） | 符号付きオーバーフローは未定義動作で、Sanitizer でも検出できない場合がある（RESULTS.md） |
+| ホットパスの性能 | 型の選び方（シフト量が int か uint か）だけで命令数が変わる（Investigate） |
