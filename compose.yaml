@@ -38,6 +38,18 @@ services:
       - seccomp=unconfined
       - apparmor=unconfined
 
+  # amd64（x86-64）向けにビルドした静的リンクのバイナリを、エミュレーションで実行するためのサービス。
+  # Apple Silicon の Docker Desktop は amd64 のコンテナを命令の変換で動かす（Rosetta か QEMU。どちらが使われるかは Docker Desktop の設定による）。
+  # エミュレーションなので、実行時間の計測には使わない。結果の値（浮動小数点の丸めや変換）の比較だけに使う。
+  # 例: docker compose --profile amd64 run --rm lab-amd64 /work/<path>/bin/amd64-v1
+  lab-amd64:
+    profiles: ["amd64"]
+    image: ubuntu:26.04
+    platform: linux/amd64
+    volumes:
+      - .:/work:ro
+    working_dir: /work
+
 volumes:
   go-cache:
   cargo-registry:

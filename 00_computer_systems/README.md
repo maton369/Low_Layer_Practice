@@ -126,3 +126,18 @@ StreamID: binary.BigEndian.Uint32(buf[5:]) & (1<<31 - 1),
 - Build: float64 のビット列を符号・指数・仮数に分解して値を組み立て直す（Rust）
 - Read: Go `math.Float64bits`、`math.Nextafter`、`strconv.FormatFloat` の最短表現
 - Investigate: 同じ Go のコードが arm64 と amd64 で違う結果になる問題（FMA）
+
+実施した内容（2026-12-17）: Build は Rust（`exercises/00-2-floatbits/`）、Read は Rust 標準ライブラリの `next_up` と `total_cmp`、Investigate は arm64 と amd64 の違い（FMA と範囲外の変換）。解説は `00-2_walkthrough.md`。
+
+### 実務への接続（Step 8）
+
+- Go Issue #81589: `compress/flate` の出力が FMA の有無で arm64 と amd64 で変わる（2026-12-17 時点で修正は未マージ）。解説と手元での確認は `00-2_walkthrough.md` §4。
+
+| 場面 | 00-2 の知識 |
+|---|---|
+| JSON の大きな整数 ID | `map[string]any` にデコードすると float64 になり 2^53 を超えると変わる。`UseNumber` か整数型のフィールドで受ける |
+| お金・ポイント・在庫 | float64 で計算しない。整数の最小単位か 10 進型 |
+| 外部入力の数値を整数に変換 | 範囲と NaN を先に検査する。上限は 2^63 との「未満」比較 |
+| 集計値の比較・テスト | `==` で比べない。許容誤差か ULP で比べる。並列集計は順序で最後の桁が変わる |
+| マルチアーキテクチャ（Apple Silicon の開発機と amd64 の本番、Graviton） | FMA と変換命令の違いで結果が変わりうる。決定性が必要な計算は両方で CI を回す |
+| メトリクス・JSON の NaN | `encoding/json` は NaN と Inf をエンコードできずエラーになる |

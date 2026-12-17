@@ -10,6 +10,7 @@
 # ビルド成果物
 target/
 build/
+bin/
 *.o
 *.out
 perf.data*

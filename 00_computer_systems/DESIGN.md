@@ -98,3 +98,62 @@ varint（LEB128）は protobuf、Go の `encoding/binary`、DWARF（デバッグ
 - 往復のテスト（境界値: 0、2^7 − 1、2^7、2^14、2^63、MaxUint64、MinInt64、MaxInt64）
 - Go 標準ライブラリ `binary.AppendUvarint` との出力の一致
 - Fuzzing（`go test -fuzz`）: 任意のバイト列で panic しないこと、任意の uint64 で往復すること
+
+## 00-2 float64 の分解と組み立て（`exercises/00-2-floatbits/`、Rust）
+
+状態: 学習者の選択でエージェントが設計・実装する（2026-12-17、`AGENTS.md` §2）。
+
+### 解決する問題
+
+float64 のビット列から、符号・指数・仮数を取り出して種類（0・非正規化数・正規化数・無限大・NaN）を判定し、値を「整数 × 2 のべき乗」として正確に表す。2 つの float64 の間にいくつの表現可能な値があるか（ULP 距離）を数え、「近い値どうしの比較」を誤差の許容量ではなく ULP で表せるようにする。
+
+### 要求仕様
+
+1. `f64` を符号（1 ビット）・指数（11 ビット、バイアス付きの生の値）・仮数（52 ビット）に分解し、逆に組み立てる。往復で全ビットが一致する（NaN のペイロードも保つ）。
+2. 分解した値から種類を判定する。
+3. 有限の値を、`(−1)^s × m × 2^k`（m は 53 ビット以下の整数）として正確に表す。
+4. 2 つの有限の値の ULP 距離を返す。+0 と −0 の距離は 0。NaN が含まれるときは `None`。
+5. 標準ライブラリの `to_bits` / `from_bits` 以外の浮動小数点関数（`classify`、`next_up` など）は実装に使わない（テストでの答え合わせにだけ使う）。
+
+### インターフェース
+
+```rust
+pub struct Parts { pub negative: bool, pub biased_exponent: u16, pub fraction: u64 }
+pub enum Class { Zero, Subnormal, Normal, Infinite, Nan }
+
+pub fn decompose(x: f64) -> Parts
+pub fn compose(p: Parts) -> f64
+pub fn classify(p: &Parts) -> Class
+pub fn integer_scaled(x: f64) -> Option<(bool, u64, i32)> // (負か, m, k)。無限大と NaN は None
+pub fn ulp_distance(a: f64, b: f64) -> Option<u64>
+```
+
+### データ構造とアルゴリズム
+
+- 分解: `to_bits()` で u64 にして、シフトとマスクで 3 つの欄を取り出す（00-1 と同じ操作）。
+- `integer_scaled`: 正規化数は m = 2^52 | fraction、k = e − 1075（= e − 1023 − 52）。非正規化数は m = fraction、k = −1074。
+- `ulp_distance`: ビット列を「値の順序と同じ順序の整数」に写してから差をとる。正の数はビット列のまま、負の数は符号を除いた値の符号を反転する。こうすると +0 と −0 が同じ 0 に写り、隣り合う float64 は隣り合う整数になる。
+
+```
+… −最小非正規化数 → −1、 ±0 → 0、 +最小非正規化数 → 1、 …、 +最大値 → 0x7FEF_FFFF_FFFF_FFFF
+```
+
+### 不変条件
+
+- `compose(decompose(x)).to_bits() == x.to_bits()`（NaN を含む全ビット列）
+- `biased_exponent < 2^11`、`fraction < 2^52`
+- `ulp_distance(a, b) == ulp_distance(b, a)`、`ulp_distance(x, x) == Some(0)`、x の次の値との距離は 1
+
+### 代替設計
+
+| 案 | 採用しない理由 |
+|---|---|
+| 許容誤差（`abs(a−b) <= eps`）で近さを判定する | 値の大きさで ULP が変わるので、1 つの eps ではすべての範囲に合わない（1e16 付近では 1 ULP = 2） |
+| 相対誤差 `abs(a−b) <= eps * max(abs(a), abs(b))` | 0 の近くで破綻する。実務では許容誤差・相対誤差・ULP を組み合わせる。ここでは原理を学ぶため ULP を実装する |
+| 非正規化数の指数を「e − 1023」で計算する | e = 0 は特別扱いが必要（指数は −1022 で固定、hidden bit は 0）。分けないと 2 倍ずれる |
+
+### 検証方法
+
+- 既知のビット列（1.0、0.75、0.1、−0、±Inf、NaN、最小の非正規化数、最小の正規化数、最大値）の表テスト
+- 擬似乱数のビット列 10 万件で往復・種類判定を標準ライブラリ（`f64::classify`）と照合
+- ULP 距離: `0.1+0.2` と `0.3` が 1、`next_up` との距離が 1、境界（非正規化数と正規化数の境目、±0）
