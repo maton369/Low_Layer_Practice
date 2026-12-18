@@ -18,7 +18,7 @@
    - p02-ft_printf の解答を書いた（5 ファイル、core・flags とも 36/36、validate OK）。入門は `docs/varargs_basics.md`（AArch64 の va_list の中身を実際に表示）。
    - p03-get_next_line の解答を書いた（3 ファイル、BUFFER_SIZE 1・3・42・1000 万で 129/129、multi も）。入門は `docs/read_basics.md`
 2. 現在の前提で取り組めるのは p01〜p07（p08 は 02-8 のシグナルの前でも、SUBJECT.md の参考資料を読めば可）
-3. `projects/` の区切りがついたら、02-2（システムコール、syscall lab）に戻る
+3. 02-2 以降のモジュールも projects の課題（p17〜p42）として進める（2026-12-18 の学習者の指示）。順番は `projects/README.md` の「学習の順番」。p08 の次は p17（xv6 の syscall lab。解答は labs/ のみ）
 4. p09〜p16 のテストとスターターは、前提のモジュールに着いたときに作る（`projects/README.md` の一覧）
 
 ## 記録

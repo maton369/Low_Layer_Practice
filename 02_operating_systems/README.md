@@ -15,16 +15,18 @@
 | # | トピック | 6.1810 の lab | 状態 |
 |---|---|---|---|
 | 02-1 | Unix のプロセスとファイル（fork・exec・pipe・fd・ディレクトリ） | util | 完了（2026-12-18） |
-| 02-2 | システムコールの仕組み | syscall | 未着手 |
-| 02-3 | ページテーブル | pgtbl | 未着手 |
-| 02-4 | トラップと割り込み | traps | 未着手 |
-| 02-5 | Copy-on-Write の fork | cow | 未着手 |
-| 02-6 | ファイルシステム | fs | 未着手 |
-| 02-7 | mmap | mmap | 未着手 |
-| 02-8 | シグナル・IPC・リソース制限（Linux） | — | 未着手 |
-| 02-9 | namespace・cgroups・コンテナ（Linux、`lab-priv`） | — | 未着手 |
+| 02-2 | システムコールの仕組み | syscall | projects の p17 で進める |
+| 02-3 | ページテーブル | pgtbl | projects の p18 で進める |
+| 02-4 | トラップと割り込み | traps | projects の p19 で進める |
+| 02-5 | Copy-on-Write の fork | cow | projects の p20 で進める |
+| 02-6 | ファイルシステム | fs | projects の p21 で進める |
+| 02-7 | mmap | mmap | projects の p22 で進める |
+| 02-8 | シグナル・IPC・リソース制限（Linux） | — | projects の p23（と p08・p09） で進める |
+| 02-9 | namespace・cgroups・コンテナ（Linux、`lab-priv`） | — | projects の p11 で進める |
 
-lock lab は 03（並行処理）で、net lab は 04（ネットワーク）で扱う。トピックの分け方はエージェントの案（2026-12-18）。
+lock lab は 03（並行処理）で、net lab は 04（ネットワーク）で扱う。
+
+**2026-12-18 から、02-2 以降は projects の課題として進める**（学習者の指示。`projects/README.md` の「元のカリキュラムとの接続」）。6.1810 の lab の解答は、これまでと同じく `labs/` にだけ置く。トピックの分け方はエージェントの案（2026-12-18）。
 
 関連する `projects/` の課題: p03-get_next_line、p07-pipex（02-1 の後）、p08-minitalk（02-8 の後）、p09-minishell・p11-container・p15-strace（02 の後半）。`projects/README.md`。
 

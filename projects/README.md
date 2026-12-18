@@ -63,3 +63,54 @@ pNN-name/
 | [p14-raytracer](p14-raytracer/SUBJECT.md) | 00-2 | 仕様の概要のみ（任意） |
 | [p15-strace](p15-strace/SUBJECT.md) | 02 | 仕様の概要のみ |
 | [p16-ping](p16-ping/SUBJECT.md) | 04 | 仕様の概要のみ |
+| [p17-xv6_syscall](p17-xv6_syscall/SUBJECT.md) | 02-2（p03 の後） | 概要のみ。解答: 非公開（labs/） |
+| [p18-xv6_pgtbl](p18-xv6_pgtbl/SUBJECT.md) | 02-3（p17 の後） | 概要のみ。解答: 非公開 |
+| [p19-xv6_traps](p19-xv6_traps/SUBJECT.md) | 02-4（p18 の後） | 概要のみ。解答: 非公開 |
+| [p20-xv6_cow](p20-xv6_cow/SUBJECT.md) | 02-5（p19 の後） | 概要のみ。解答: 非公開 |
+| [p21-xv6_fs](p21-xv6_fs/SUBJECT.md) | 02-6（p20 の後） | 概要のみ。解答: 非公開 |
+| [p22-xv6_mmap](p22-xv6_mmap/SUBJECT.md) | 02-7（p21 の後） | 概要のみ。解答: 非公開 |
+| [p23-supervisor](p23-supervisor/SUBJECT.md) | 02-8（p08 の後） | 概要のみ。解答: 公開 |
+| [p24-xv6_lock](p24-xv6_lock/SUBJECT.md) | 03（p20、p10 の後） | 概要のみ。解答: 非公開 |
+| [p25-thread_pool](p25-thread_pool/SUBJECT.md) | 03（p10 の後） | 概要のみ。解答: 公開 |
+| [p26-event_loop](p26-event_loop/SUBJECT.md) | 03（p25 の後） | 概要のみ。解答: 公開 |
+| [p27-go_workers](p27-go_workers/SUBJECT.md) | 03（p25 の後） | 概要のみ。解答: 公開 |
+| [p28-cpp_containers](p28-cpp_containers/SUBJECT.md) | cpp_bridge（p01 の後） | 概要のみ。解答: 公開 |
+| [p29-cs144](p29-cs144/SUBJECT.md) | 04（p28、p26 の後） | 概要のみ。解答: 非公開 |
+| [p30-kv_log](p30-kv_log/SUBJECT.md) | 05（p03 の後） | 概要のみ。解答: 公開 |
+| [p31-btree](p31-btree/SUBJECT.md) | 05（p30 の後） | 概要のみ。解答: 公開 |
+| [p32-mvcc](p32-mvcc/SUBJECT.md) | 05（p31 の後） | 概要のみ。解答: 公開 |
+| [p33-bustub](p33-bustub/SUBJECT.md) | 05（p28、p32 の後） | 概要のみ。解答: 非公開（P1・P2 はエージェント不可） |
+| [p34-mapreduce](p34-mapreduce/SUBJECT.md) | 07（p27 の後） | 概要のみ。解答: 非公開 |
+| [p35-kv_server](p35-kv_server/SUBJECT.md) | 07（p34 の後） | 概要のみ。解答: 非公開 |
+| [p36-raft](p36-raft/SUBJECT.md) | 07（p35 の後） | 概要のみ。解答: 非公開 |
+| [p37-kv_raft](p37-kv_raft/SUBJECT.md) | 07（p36 の後） | 概要のみ。解答: 非公開 |
+| [p38-observability](p38-observability/SUBJECT.md) | 08（p12、p26 の後） | 概要のみ。解答: 公開 |
+| [p39-incident](p39-incident/SUBJECT.md) | 08（p38 の後） | 概要のみ。解答: 公開 |
+| [p40-fuzzing](p40-fuzzing/SUBJECT.md) | 09（p13 の後） | 概要のみ。解答: 公開 |
+| [p41-oss_change](p41-oss_change/SUBJECT.md) | 10（p39 の後） | 概要のみ。解答: 公開 |
+| [p42-bytecode_vm](p42-bytecode_vm/SUBJECT.md) | 06（任意）（p09 の後） | 概要のみ。解答: 公開 |
+
+## 元のカリキュラムとの接続（2026-12-18 の学習者の指示）
+
+学習者は projects の形（仕様 → 前提の資料 → 各行のコメント付きの解答を読む）のほうが理解しやすいので、元のカリキュラム（`docs/CURRICULUM.md`）の 02-2 以降も、p17〜p42 の課題として進める。モジュールのディレクトリ（`00_computer_systems/` など）は、これまでの記録として残す。
+
+- **非公開の課題**（6.1810・CS144・BusTub・6.5840 の課題）: 講義の規則で解答を公開できない。概要（SUBJECT.md）だけをここに置き、解答は `labs/`（git 管理外）に、同じ各行のコメントの形で書く。前提の資料（原理の説明）は公開してよいのでここに置く。
+- **BusTub P1・P2**: CMU の規則でコーディングエージェントの使用が禁止。エージェントは解答を書けないので、同じ概念（バッファプール・B+ 木）を独自の p31 で扱う。P1・P2 は学習者が自分で取り組む任意の課題。
+
+### 学習の順番
+
+番号の順ではなく、前提の順に進める（`docs/CURRICULUM.md` §2 の順序に合わせた）。
+
+```
+  00・01 の範囲   p01 → p02 → p03 → p04 → p05 → p06 → p07 → p08
+  02 OS           p17 → p18 → p19 → p20 → p21 → p22 → p23 → p09 → p15 → p11
+  03 並行処理     p10 → p24 → p25 → p26 → p27
+  C++             p28
+  04 ネットワーク p29 → p12 → p13 → p16
+  05 ストレージ   p30 → p31 → p32 → p33
+  07 分散         p34 → p35 → p36 → p37
+  08 性能・障害   p38 → p39
+  09 安全性       p40
+  10 OSS          p41
+  任意            p14（00-2 の後）、p42（06）
+```
