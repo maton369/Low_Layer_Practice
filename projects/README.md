@@ -67,7 +67,7 @@ pNN-name/
 | [p18-xv6_pgtbl](p18-xv6_pgtbl/SUBJECT.md) | 02-3（p17 の後） | 完了 41/41（入門: `docs/pgtbl_basics.md`。解答は labs/ のみ） |
 | [p19-xv6_traps](p19-xv6_traps/SUBJECT.md) | 02-4（p18 の後） | 完了 95/95（入門: `docs/traps_basics.md`。解答は labs/ のみ） |
 | [p20-xv6_cow](p20-xv6_cow/SUBJECT.md) | 02-5（p19 の後） | 完了 130/130（入門: `docs/cow_basics.md`。解答は labs/ のみ） |
-| [p21-xv6_fs](p21-xv6_fs/SUBJECT.md) | 02-6（p20 の後） | 概要のみ。解答: 非公開 |
+| [p21-xv6_fs](p21-xv6_fs/SUBJECT.md) | 02-6（p20 の後） | 完了 100/100（制限時間を延ばした採点。入門: `docs/fs_basics.md`。解答は labs/ のみ） |
 | [p22-xv6_mmap](p22-xv6_mmap/SUBJECT.md) | 02-7（p21 の後） | 概要のみ。解答: 非公開 |
 | [p23-supervisor](p23-supervisor/SUBJECT.md) | 02-8（p08 の後） | 概要のみ。解答: 公開 |
 | [p24-xv6_lock](p24-xv6_lock/SUBJECT.md) | 03（p20、p10 の後） | 概要のみ。解答: 非公開 |

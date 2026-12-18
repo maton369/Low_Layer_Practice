@@ -29,4 +29,5 @@ get "$d/linux-7.0/kernel/signal.c" "https://git.kernel.org/pub/scm/linux/kernel/
 get "$d/linux-7.0/fs/proc/task_mmu.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/fs/proc/task_mmu.c?h=v7.0"  # p18 の pagemap
 get "$d/linux-7.0/arch/arm64/kernel/signal.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/arch/arm64/kernel/signal.c?h=v7.0"  # p19 のシグナルのフレーム
 get "$d/linux-7.0/mm/memory.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/mm/memory.c?h=v7.0"  # p20 の COW
+get "$d/linux-7.0/fs/namei.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/fs/namei.c?h=v7.0"  # p21 のリンクの段数
 get "$d/linux-7.0/arch/arm64/kernel/syscall.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/arch/arm64/kernel/syscall.c?h=v7.0"

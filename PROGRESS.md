@@ -30,13 +30,16 @@
    - p17-xv6_syscall 完了（make grade 45/45。解答は labs/xv6-labs-2025 の syscall ブランチ、ローカルのコミット 7491e28）。採点の sandbox_path は、中の sh の最初のプロンプトで止められ、exec.sh の中身まで進まないと分かった（notes-syscall.md）。
    - p18-xv6_pgtbl 完了（make grade 41/41。解答は labs/xv6-labs-2025 の pgtbl ブランチ、ローカルのコミット c4b5fdc）。Linux で THP が `always` のとき、1000 ページの書き込みのフォルトが 489 回（= 1000 − 512 + 1）になると観測。
    - p19-xv6_traps 完了（make grade 95/95。解答は labs/xv6-labs-2025 の traps ブランチ、ローカルのコミット ebd1b29）。Linux の arm64 で、ハンドラーの戻り先が vdso の sigtramp、rt_sigreturn が戻した x0 を返すこと、libc の中の戻り先に PAC の署名らしいビットが付くことを観測。
-   - p20-xv6_cow 完了（make grade 130/130。解答は labs/xv6-labs-2025 の cow ブランチ、ローカルのコミット 743270d）。Linux で fork 0.99 ms（64 MB）、子の書き込みで 16384 回写す、親は pgreuse +16384 で写さず戻す、子は読むだけでもフォルト（fork が pte_mkold にする。AF をハードウェアが立てないと推測）を観測。次は p21-xv6_fs（02-6）
+   - p20-xv6_cow 完了（make grade 130/130。解答は labs/xv6-labs-2025 の cow ブランチ、ローカルのコミット 743270d）。Linux で fork 0.99 ms（64 MB）、子の書き込みで 16384 回写す、親は pgreuse +16384 で写さず戻す、子は読むだけでもフォルト（fork が pte_mkold にする。AF をハードウェアが立てないと推測）を観測。
+   - p21-xv6_fs 完了（解答は labs/xv6-labs-2025 の fs ブランチ、ローカルのコミット 8aacb02）。元の make grade は bigfile・usertests が制限時間切れで 41/100（失敗した項目はなし）、制限時間だけを延ばした写し grade-lab-fs-slow で 100/100（bigfile 293.6 秒、usertests 363.9 秒）。Linux で ext2 の IND・DIND、ext4 のエクステント、fast symlink、リンクの上限 40 段を観測。次は p22-xv6_mmap（02-7）
 4. 02-2 以降のモジュールも projects の課題（p17〜p47）として進める（2026-12-18 の学習者の指示）。順番は `projects/README.md` の「学習の順番」。p08 の次は p44、その次が p17（xv6 の syscall lab。解答は labs/ のみ）
 5. p09〜p16 のテストとスターターは、前提のモジュールに着いたときに作る（`projects/README.md` の一覧）
 
 ## 記録
 
 - 2026-12-18: プロセス数が上限（約 2600）に達し、PC が操作できないほど重くなった。主因は VS Code 拡張 Mermaid Islands 0.2.1 が描画のたびに起動した headless Chrome が終了せず残ったこと。報告: https://github.com/primenumber/vscode-mermaid-islands/issues/8 。対策は `AGENTS.md` §7。安全面の懸念（コメントの中身を `--no-sandbox` の Chrome の JavaScript に、ほぼエスケープなしで埋め込む）は未報告。報告するなら公開の Issue ではなく非公開の経路で
+
+- 2026-12-18: Bash のツールで 600 秒を超えてバックグラウンドに移った `docker compose run` は、ハーネスが「完了」と知らせた後もコンテナが動き続けることがある。続けて別のコンテナを起動すると、2 つが同時に同じ fs.img を使い、QEMU が「Failed to get "write" lock」で起動できなかった（p21）。長い処理の後は `docker ps` で終わったことを確かめ、必要なら `docker wait <名前>` で待つ
 
 ## 未解決の疑問
 
