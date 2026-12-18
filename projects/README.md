@@ -73,7 +73,7 @@ pNN-name/
 | [p24-xv6_lock](p24-xv6_lock/SUBJECT.md) | 03（p20、p10 の後） | 完了 100/100（入門: `docs/lock_basics.md`。解答は labs/ のみ） |
 | [p25-thread_pool](p25-thread_pool/SUBJECT.md) | 03（p10 の後） | 解答あり 11/11（入門: `docs/pool_basics.md`） |
 | [p26-event_loop](p26-event_loop/SUBJECT.md) | 03（p25 の後） | 解答あり（入門: `docs/loop_basics.md`） |
-| [p27-go_workers](p27-go_workers/SUBJECT.md) | 03（p25 の後） | 概要のみ。解答: 公開 |
+| [p27-go_workers](p27-go_workers/SUBJECT.md) | 03（p25 の後） | 解答あり（入門: `docs/workers_basics.md`） |
 | [p28-cpp_containers](p28-cpp_containers/SUBJECT.md) | cpp_bridge（p01 の後） | 概要のみ。解答: 公開 |
 | [p29-cs144](p29-cs144/SUBJECT.md) | 04（p28、p26 の後） | 概要のみ。解答: 非公開 |
 | [p30-kv_log](p30-kv_log/SUBJECT.md) | 05（p03 の後） | 概要のみ。解答: 公開 |
