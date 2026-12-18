@@ -18,12 +18,13 @@
 
 #include "libft.h"
 
-static void write_all(int fd, const char *p, size_t n) {
-  while (n > 0) {
-    ssize_t w = write(fd, p, n);
-    if (w <= 0) return;
-    p += w;
-    n -= (size_t)w;
+// bytes から len バイトを、全部書けるまで write を繰り返す。
+static void write_all(int fd, const char *bytes, size_t len) {
+  while (len > 0) {
+    ssize_t written = write(fd, bytes, len);  // 実際に書けたバイト数（len より少ないことがある）
+    if (written <= 0) return;
+    bytes += written;
+    len -= (size_t)written;
   }
 }
 
@@ -43,20 +44,20 @@ void ft_putendl_fd(const char *s, int fd) {
 // 例: ft_putnbr_fd(-2147483648, fd)
 //
 //   i       0   1   2   3   4   5   6   7   8   9   10
-//   buf    '-' '2' '1' '4' '7' '4' '8' '3' '6' '4' '8'
+//   digits '-' '2' '1' '4' '7' '4' '8' '3' '6' '4' '8'
 //           ^ ここから 11 バイトを write                 ← 桁は i = 10 から前へ詰めた
 //
 // 桁の出し方は ft_itoa と同じく n を負のまま割る（INT_MIN の符号を外すとあふれるため）。
 // int の 10 進数は最大 10 桁、符号を入れて 11 文字。
 void ft_putnbr_fd(int n, int fd) {
-  char buf[11];
-  size_t i = sizeof buf;
-  int neg = n < 0;
-  if (n == 0) buf[--i] = '0';
+  char digits[11];
+  size_t pos = sizeof digits;  // 次に書く箱の 1 つ後ろ。後ろから前へ詰める
+  int negative = n < 0;
+  if (n == 0) digits[--pos] = '0';
   for (; n != 0; n /= 10) {
-    int d = n % 10;
-    buf[--i] = (char)('0' + (d < 0 ? -d : d));
+    int digit = n % 10;  // 負の n では -9〜0
+    digits[--pos] = (char)('0' + (digit < 0 ? -digit : digit));
   }
-  if (neg) buf[--i] = '-';
-  write_all(fd, buf + i, sizeof buf - i);
+  if (negative) digits[--pos] = '-';
+  write_all(fd, digits + pos, sizeof digits - pos);
 }

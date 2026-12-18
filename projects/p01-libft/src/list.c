@@ -88,15 +88,15 @@ void ft_lstdelone(t_list *node, void (*del)(void *)) {
 // free したノードの箱はもう読んではいけない（解放後の使用、use-after-free）。
 // そのため、free する前に next を別の変数に取っておく。
 //
-//   cur ---> [1a0 | next = 3c0]       1. next = cur->next（3c0 を覚える）
-//                                     2. ft_lstdelone(cur)（1a0 の箱は返却済み。もう読まない）
-//   cur ---> [3c0 | next = 250]       3. cur = next（覚えた 3c0 へ進む）
+//   current ---> [1a0 | next = 3c0]   1. next = current->next（3c0 を覚える）
+//                                     2. ft_lstdelone(current)（1a0 の箱は返却済み。もう読まない）
+//   current ---> [3c0 | next = 250]   3. current = next（覚えた 3c0 へ進む）
 void ft_lstclear(t_list **lst, void (*del)(void *)) {
-  t_list *cur = *lst;
-  while (cur != NULL) {
-    t_list *next = cur->next;
-    ft_lstdelone(cur, del);
-    cur = next;
+  t_list *current = *lst;
+  while (current != NULL) {
+    t_list *next = current->next;
+    ft_lstdelone(current, del);
+    current = next;
   }
   *lst = NULL;
 }

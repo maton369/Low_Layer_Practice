@@ -33,13 +33,13 @@ int ft_atoi(const char *s) {
   while (is_space(s[i])) i++;
   int negative = 0;
   if (s[i] == '-' || s[i] == '+') negative = (s[i++] == '-');
-  long acc = 0;  // 常に 0 以下。long は int より広いので、1 桁ぶんのはみ出しは表せる
+  long neg_value = 0;  // 読んだ値を負の数で持つ。常に 0 以下。long は int より広いので、1 桁ぶんのはみ出しは表せる
   while (ft_isdigit(s[i])) {
-    acc = acc * 10 - (s[i++] - '0');
-    if (acc < INT_MIN) acc = (long)INT_MIN - 1;  // 範囲を出たら止める（結果は規定しない）
+    neg_value = neg_value * 10 - (s[i++] - '0');
+    if (neg_value < INT_MIN) neg_value = (long)INT_MIN - 1;  // 範囲を出たら止める（結果は規定しない）
   }
-  if (negative) return acc < INT_MIN ? INT_MIN : (int)acc;
-  return -acc > INT_MAX ? INT_MAX : (int)-acc;
+  if (negative) return neg_value < INT_MIN ? INT_MIN : (int)neg_value;
+  return -neg_value > INT_MAX ? INT_MAX : (int)-neg_value;
 }
 
 // @brief int を 10 進数の文字列にして、malloc した箱で返す。INT_MIN を含むすべての int に対応する。
@@ -51,7 +51,7 @@ int ft_atoi(const char *s) {
 //
 //   i         0     1     2     3     4
 //           +-----+-----+-----+-----+-----+
-//   p       | '-' | '3' | '0' | '5' |  00 |
+//   str     | '-' | '3' | '0' | '5' |  00 |
 //           +-----+-----+-----+-----+-----+
 //   書く順    4     3     2     1     最初
 //
@@ -61,19 +61,19 @@ int ft_atoi(const char *s) {
 // n を正にしてから桁を出す方法は、INT_MIN（−2147483648）で失敗する。正の 2147483648 は int に入らない。
 // そのため n を負のまま割る。C の % は 0 の方向へ切り捨てるので、負の n では余りも負になる（C17 6.5.5）。
 char *ft_itoa(int n) {
-  size_t len = (n <= 0);  // 0 は "0" の 1 箱、負なら '-' の 1 箱
-  for (int t = n; t != 0; t /= 10) len++;
-  char *p = malloc(len + 1);
-  if (p == NULL) return NULL;
-  p[len] = '\0';
-  int neg = n < 0;
-  if (n == 0) p[0] = '0';
-  for (size_t i = len; n != 0; n /= 10) {
-    int d = n % 10;
-    p[--i] = (char)('0' + (d < 0 ? -d : d));
+  size_t len = (n <= 0);  // 文字数（00 を除く）。0 は "0" の 1 箱、負なら '-' の 1 箱から数え始める
+  for (int rest = n; rest != 0; rest /= 10) len++;
+  char *str = malloc(len + 1);
+  if (str == NULL) return NULL;
+  str[len] = '\0';
+  int negative = n < 0;
+  if (n == 0) str[0] = '0';
+  for (size_t pos = len; n != 0; n /= 10) {  // pos: 次に書く箱の 1 つ後ろ。後ろから前へ詰める
+    int digit = n % 10;  // 負の n では -9〜0
+    str[--pos] = (char)('0' + (digit < 0 ? -digit : digit));
   }
-  if (neg) p[0] = '-';
-  return p;
+  if (negative) str[0] = '-';
+  return str;
 }
 
 // @brief nmemb 個 × size バイトを確保して、すべて 0 にする。掛け算があふれるなら malloc を呼ばずに NULL。
@@ -89,7 +89,7 @@ char *ft_itoa(int n) {
 // nmemb か size が 0 なら malloc(0) を返す（NULL か、free できる番地。どちらも契約どおり）。
 void *ft_calloc(size_t nmemb, size_t size) {
   if (size != 0 && nmemb > SIZE_MAX / size) return NULL;
-  void *p = malloc(nmemb * size);
-  if (p != NULL) ft_bzero(p, nmemb * size);
-  return p;
+  void *mem = malloc(nmemb * size);
+  if (mem != NULL) ft_bzero(mem, nmemb * size);
+  return mem;
 }
