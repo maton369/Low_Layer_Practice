@@ -28,3 +28,4 @@ perf.data*
 /projects/p15-strace/ft_strace
 /projects/p11-container/ctr
 /projects/p10-philosophers/philo
+/projects/p26-event_loop/echo_server
