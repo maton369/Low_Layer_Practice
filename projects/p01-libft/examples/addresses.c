@@ -45,10 +45,23 @@ int main(void) {
   memmove(buf + 2, buf, 4);
   dump("\n6. buf = \"abcd..\" にして memmove(buf + 2, buf, 4) の後", buf, 6);
 
-  // 7. mem.c の最初の 2 行: void * を unsigned char * に入れても番地は同じ。int を unsigned char にすると下位 8 ビットだけ残る
+  // 7. 文字とバイト: 文字は箱の中では数。C の 'A' は int 型の定数
+  printf("\n7. 文字とバイト\n");
+  printf("  sizeof(char) = %zu、sizeof('A') = %zu（C では 'A' は int）、'A' == 65 は %d\n", sizeof(char), sizeof('A'), 'A' == 65);
+  const char sample[] = "Az0 !";
+  for (size_t i = 0; i < sizeof sample - 1; i++)
+    printf("  文字 '%c' → 箱の中の数 %3d（0x%02x）\n", sample[i], sample[i], (unsigned char)sample[i]);
+  const char jp[] = "あ";  // ソースは UTF-8。日本語の 1 文字は複数のバイトになる
+  printf("  \"あ\" は %zu バイト:", sizeof jp - 1);
+  for (size_t i = 0; i < sizeof jp - 1; i++) printf(" 0x%02x", (unsigned char)jp[i]);
+  printf("\n");
+  int ci = 'A';
+  dump("  int ci = 'A' の 4 バイト", (const unsigned char *)&ci, sizeof ci);
+
+  // 8. mem.c の最初の 2 行: void * を unsigned char * に入れても番地は同じ。int を unsigned char にすると下位 8 ビットだけ残る
   void *s = buf;
   unsigned char *q8 = s;
-  printf("\n7. void *s = buf; unsigned char *p = s;\n");
+  printf("\n8. void *s = buf; unsigned char *p = s;\n");
   printf("  s = %p、p = %p（同じ番地。コピーされるのは番地だけ）\n", s, (void *)q8);
   int cs[] = {'A', 0x141, -1, 255, 256};
   for (size_t i = 0; i < sizeof cs / sizeof *cs; i++) {

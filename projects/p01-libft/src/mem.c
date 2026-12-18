@@ -51,6 +51,7 @@ void *ft_memset(void *s, int c, size_t n) {
   //   C では void * から別の型のポインタへの代入にキャストは要らない。
   //
   // 2 行目: int の c（4 バイト）を、箱 1 つに入る 0〜255 の値 v にする。
+  //   文字が 1 バイトの数であること、'A' が 4 バイトの int であることは docs/memory_basics.md の 1.5 節。
   //
   //     unsigned char v = (unsigned char)c;
   //     ~~~~~~~~~~~~~~~   ~~~~~~~~~~~~~~~^
