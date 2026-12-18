@@ -19,4 +19,6 @@ done
 for f in text-utils/hexdump-display.c text-utils/hexdump.c text-utils/hexdump-parse.c; do
   get "$d/util-linux-2.41.3/$f" "https://raw.githubusercontent.com/util-linux/util-linux/v2.41.3/$f"
 done
+# dash 0.5.12（p07 の実物を読む）
+get "$d/dash-0.5.12/src/eval.c" "https://git.kernel.org/pub/scm/utils/dash/dash.git/plain/src/eval.c?h=v0.5.12"
 find "$d" -type f \( -name '*.c' -o -name '*.S' \) -exec wc -l {} +

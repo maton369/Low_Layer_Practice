@@ -53,7 +53,7 @@ pNN-name/
 | [p04-hexdump](p04-hexdump/SUBJECT.md) | p01、00-1、00-5 | 解答あり（入門: `docs/hexdump_basics.md`） |
 | [p05-push_swap](p05-push_swap/SUBJECT.md) | p01、01-4 | 解答あり（入門: `docs/push_swap_basics.md`） |
 | [p06-malloc](p06-malloc/SUBJECT.md) | p01、01-7、00-5 | 解答あり（入門: `docs/malloc_basics.md`、設計: `DESIGN.md`） |
-| [p07-pipex](p07-pipex/SUBJECT.md) | p01、p03、02-1 | 仕様・テストあり |
+| [p07-pipex](p07-pipex/SUBJECT.md) | p01、p03、02-1 | 解答あり（入門: `docs/pipex_basics.md`） |
 | [p08-minitalk](p08-minitalk/SUBJECT.md) | p01、02 のシグナル | 仕様・テストあり |
 | [p09-minishell](p09-minishell/SUBJECT.md) | p07、02 | 仕様の概要のみ |
 | [p10-philosophers](p10-philosophers/SUBJECT.md) | 03 | 仕様の概要のみ |
