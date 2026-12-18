@@ -51,7 +51,7 @@ pNN-name/
 | [p02-ft_printf](p02-ft_printf/SUBJECT.md) | p01 | 解答あり（入門: `docs/varargs_basics.md`） |
 | [p03-get_next_line](p03-get_next_line/SUBJECT.md) | p01、02-1 | 解答あり（入門: `docs/read_basics.md`） |
 | [p04-hexdump](p04-hexdump/SUBJECT.md) | p01、00-1、00-5 | 解答あり（入門: `docs/hexdump_basics.md`） |
-| [p05-push_swap](p05-push_swap/SUBJECT.md) | p01、01-4 | 仕様・テストあり |
+| [p05-push_swap](p05-push_swap/SUBJECT.md) | p01、01-4 | 解答あり（入門: `docs/push_swap_basics.md`） |
 | [p06-malloc](p06-malloc/SUBJECT.md) | p01、01-7、00-5 | 仕様・テストあり |
 | [p07-pipex](p07-pipex/SUBJECT.md) | p01、p03、02-1 | 仕様・テストあり |
 | [p08-minitalk](p08-minitalk/SUBJECT.md) | p01、02 のシグナル | 仕様・テストあり |
