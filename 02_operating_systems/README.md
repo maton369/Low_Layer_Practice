@@ -15,7 +15,7 @@
 | # | トピック | 6.1810 の lab | 状態 |
 |---|---|---|---|
 | 02-1 | Unix のプロセスとファイル（fork・exec・pipe・fd・ディレクトリ） | util | 完了（2026-12-18） |
-| 02-2 | システムコールの仕組み | syscall | projects の p17 で進める |
+| 02-2 | システムコールの仕組み | syscall | 完了（2026-12-18、45/45。projects/p17） |
 | 02-3 | ページテーブル | pgtbl | projects の p18 で進める |
 | 02-4 | トラップと割り込み | traps | projects の p19 で進める |
 | 02-5 | Copy-on-Write の fork | cow | projects の p20 で進める |

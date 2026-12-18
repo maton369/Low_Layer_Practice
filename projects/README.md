@@ -63,7 +63,7 @@ pNN-name/
 | [p14-raytracer](p14-raytracer/SUBJECT.md) | 00-2 | 仕様の概要のみ（任意） |
 | [p15-strace](p15-strace/SUBJECT.md) | 02 | 仕様の概要のみ |
 | [p16-ping](p16-ping/SUBJECT.md) | 04 | 仕様の概要のみ |
-| [p17-xv6_syscall](p17-xv6_syscall/SUBJECT.md) | 02-2（p03 の後） | 概要のみ。解答: 非公開（labs/） |
+| [p17-xv6_syscall](p17-xv6_syscall/SUBJECT.md) | 02-2（p03 の後） | 完了 45/45（入門: `docs/syscall_basics.md`。解答は labs/ のみ） |
 | [p18-xv6_pgtbl](p18-xv6_pgtbl/SUBJECT.md) | 02-3（p17 の後） | 概要のみ。解答: 非公開 |
 | [p19-xv6_traps](p19-xv6_traps/SUBJECT.md) | 02-4（p18 の後） | 概要のみ。解答: 非公開 |
 | [p20-xv6_cow](p20-xv6_cow/SUBJECT.md) | 02-5（p19 の後） | 概要のみ。解答: 非公開 |
