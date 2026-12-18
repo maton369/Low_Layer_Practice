@@ -1,50 +1,133 @@
-// p01-libft の実装。契約は include/libft.h、仕様は SUBJECT.md。
-// スターター: すべて空の定義。ここを実装する。
+// p01-libft: 単方向連結リスト。契約は include/libft.h、仕様は SUBJECT.md。
+//
+// ノード（t_list）は malloc した 16 バイトの箱で、2 つの番地を持つ。
+//   content: 中身の番地（何を指すかはリストは知らない。int でも文字列でもよい）
+//   next:    次のノードの番地。最後のノードは NULL
+//
+// 配列と違い、ノードはメモリの離れた場所にある。順番は next の番地だけでつながっている。
+//
+//   head（呼び出し側の変数）
+//   +-----+       ノード 1a0              ノード 3c0              ノード 250
+//   | 1a0-+-----> +---------+-----+       +---------+-----+       +---------+------+
+//   +-----+       | content | 3c0-+-----> | content | 250-+-----> | content | NULL |
+//                 +---------+-----+       +---------+-----+       +---------+------+
+//                      |                       |                       |
+//                      v                       v                       v
+//                     10                      20                      30   （content が指す中身）
+//
+// t_list **lst を受け取る関数は、呼び出し側の変数 head の番地（&head）をもらう。
+// head の箱そのものを書き換えられるので、先頭が変わる追加や、全部消した後の NULL を呼び出し側に返せる。
+// t_list *lst（head の値のコピー）だけでは、関数の中で変えても呼び出し側の head は変わらない。
+#include <stdlib.h>
+
 #include "libft.h"
 
+// @brief content を指す新しいノード。next は NULL。malloc が失敗したら NULL。
 t_list *ft_lstnew(void *content) {
-  (void)content;
-  return NULL;
+  t_list *node = malloc(sizeof *node);
+  if (node == NULL) return NULL;
+  node->content = content;
+  node->next = NULL;
+  return node;
 }
 
+// @brief node を先頭に入れる。
+//
+//   前    head: 1a0 ---> [1a0] ---> [3c0] ---> NULL
+//   1     node->next = *lst（= 1a0）               node: [5e0] ---> [1a0]
+//   2     *lst = node（head の箱に 5e0 を書く）
+//   後    head: 5e0 ---> [5e0] ---> [1a0] ---> [3c0] ---> NULL
+//
+// 1 と 2 の順を逆にすると、元の先頭 1a0 の番地を失い、リストの残りをたどれなくなる。
 void ft_lstadd_front(t_list **lst, t_list *node) {
-  (void)lst;
-  (void)node;
+  node->next = *lst;
+  *lst = node;
 }
 
+// @brief ノードの数。next をたどって NULL に着くまで数える。
 int ft_lstsize(t_list *lst) {
-  (void)lst;
-  return 0;
+  int n = 0;
+  for (; lst != NULL; lst = lst->next) n++;
+  return n;
 }
 
+// @brief 最後のノード（next が NULL のもの）。空のリストなら NULL。
 t_list *ft_lstlast(t_list *lst) {
-  (void)lst;
-  return NULL;
+  if (lst == NULL) return NULL;
+  while (lst->next != NULL) lst = lst->next;
+  return lst;
 }
 
+// @brief node を最後に入れる。空のリスト（*lst == NULL）なら node が先頭になる。
+//
+//   前    head ---> [1a0] ---> [3c0] ---> NULL
+//   後    head ---> [1a0] ---> [3c0] ---> [node] ---> NULL     最後のノードの next を node に書き換える
 void ft_lstadd_back(t_list **lst, t_list *node) {
-  (void)lst;
-  (void)node;
+  if (*lst == NULL) {
+    *lst = node;
+    return;
+  }
+  ft_lstlast(*lst)->next = node;
 }
 
+// @brief node の content を del で解放し、node 自身を free する。node->next の先には触らない。
 void ft_lstdelone(t_list *node, void (*del)(void *)) {
-  (void)node;
-  (void)del;
+  if (node == NULL) return;
+  del(node->content);
+  free(node);
 }
 
+// @brief すべてのノードを解放し、呼び出し側の head を NULL にする。
+//
+// free したノードの箱はもう読んではいけない（解放後の使用、use-after-free）。
+// そのため、free する前に next を別の変数に取っておく。
+//
+//   cur ---> [1a0 | next = 3c0]       1. next = cur->next（3c0 を覚える）
+//                                     2. ft_lstdelone(cur)（1a0 の箱は返却済み。もう読まない）
+//   cur ---> [3c0 | next = 250]       3. cur = next（覚えた 3c0 へ進む）
 void ft_lstclear(t_list **lst, void (*del)(void *)) {
-  (void)lst;
-  (void)del;
+  t_list *cur = *lst;
+  while (cur != NULL) {
+    t_list *next = cur->next;
+    ft_lstdelone(cur, del);
+    cur = next;
+  }
+  *lst = NULL;
 }
 
+// @brief 各ノードの content に f を当てる。リストの形は変えない。
 void ft_lstiter(t_list *lst, void (*f)(void *)) {
-  (void)lst;
-  (void)f;
+  for (; lst != NULL; lst = lst->next) f(lst->content);
 }
 
+// @brief 各 content に f を当てた結果で、新しいリストを作る。元のリストは変えない。
+// f が NULL を返すか、ノードの malloc が失敗したら、作りかけのリストを del で解放して NULL を返す。
+//
+// 例: 元 0 → 1 → 2 → 3 → 4、f が 3 のときだけ失敗する（テストの dup_int_or_fail）
+//
+//   元     [0] ---> [1] ---> [2] ---> [3] ---> [4]
+//   新     [0'] --> [1'] --> [2']     f(3) が NULL → 失敗
+//   解放   0'・1'・2' の content を del、ノードを free（3 回の del）。元のリストはそのまま
+//
+// f は成功したのにノードの malloc が失敗したときは、f が作った content もリストに入っていないので、
+// 別に del で解放する（そうしないとリークする）。
 t_list *ft_lstmap(t_list *lst, void *(*f)(void *), void (*del)(void *)) {
-  (void)lst;
-  (void)f;
-  (void)del;
-  return NULL;
+  t_list *head = NULL;
+  t_list **tail = &head;  // 次のノードを書き込む箱の番地（最初は head、その後は最後のノードの next）
+  for (; lst != NULL; lst = lst->next) {
+    void *content = f(lst->content);
+    if (content == NULL) {
+      ft_lstclear(&head, del);
+      return NULL;
+    }
+    t_list *node = ft_lstnew(content);
+    if (node == NULL) {
+      del(content);
+      ft_lstclear(&head, del);
+      return NULL;
+    }
+    *tail = node;
+    tail = &node->next;
+  }
+  return head;
 }

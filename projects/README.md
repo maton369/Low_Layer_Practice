@@ -44,7 +44,7 @@ pNN-name/
 
 | 課題 | 前提 | 状態 |
 |---|---|---|
-| [p01-libft](p01-libft/SUBJECT.md) | 00、01-1・01-2 | 仕様・テストあり |
+| [p01-libft](p01-libft/SUBJECT.md) | 00、01-1・01-2 | 解答あり（入門: `docs/memory_basics.md`） |
 | [p02-ft_printf](p02-ft_printf/SUBJECT.md) | p01 | 仕様・テストあり |
 | [p03-get_next_line](p03-get_next_line/SUBJECT.md) | p01、02-1 | 仕様・テストあり |
 | [p04-hexdump](p04-hexdump/SUBJECT.md) | p01、00-1、00-5 | 仕様・テストあり |
