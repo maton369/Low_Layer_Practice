@@ -22,3 +22,5 @@ done
 # dash 0.5.12（p07 の実物を読む）
 get "$d/dash-0.5.12/src/eval.c" "https://git.kernel.org/pub/scm/utils/dash/dash.git/plain/src/eval.c?h=v0.5.12"
 find "$d" -type f \( -name '*.c' -o -name '*.S' \) -exec wc -l {} +
+# Linux 7.0（この環境のカーネル 7.0.14-linuxkit に近い版。p08 の実物を読む）
+get "$d/linux-7.0/kernel/signal.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/kernel/signal.c?h=v7.0"
