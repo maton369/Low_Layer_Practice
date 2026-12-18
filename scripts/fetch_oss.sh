@@ -64,3 +64,7 @@ for f in node.go bucket.go; do
 done
 # Badger 4.5.0（p32 のトランザクションの衝突の確かめ）
 get "$d/badger-4.5.0/txn.go" "https://raw.githubusercontent.com/dgraph-io/badger/v4.5.0/txn.go"
+# PostgreSQL 17.11（p46 のデッドロックの検出）
+for f in src/backend/storage/lmgr/deadlock.c src/backend/storage/lmgr/proc.c; do
+  get "$d/postgresql-17.11/$f" "https://raw.githubusercontent.com/postgres/postgres/REL_17_11/$f"
+done

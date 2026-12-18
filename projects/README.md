@@ -92,7 +92,7 @@ pNN-name/
 | [p43-debug_tools](p43-debug_tools/SUBJECT.md) | 横断（00〜02）（p04 の後） | 実演あり（`docs/debug_tools.md`） |
 | [p44-git_history](p44-git_history/SUBJECT.md) | 10（早期にも）（p08 の後） | 実演あり（`docs/git_history.md`） |
 | [p45-build_link](p45-build_link/SUBJECT.md) | 横断（00-5 の再訪）（p43 の後） | 実演あり（`docs/build_link.md`） |
-| [p46-db_ops](p46-db_ops/SUBJECT.md) | 05（p32 の後） | 概要のみ。解答・実演: 公開 |
+| [p46-db_ops](p46-db_ops/SUBJECT.md) | 05（p32 の後） | 実演あり 14 の確かめ（入門: `docs/db_ops_basics.md`） |
 | [p47-k8s_basics](p47-k8s_basics/SUBJECT.md) | 08（中優先・任意）（p11、p38 の後） | 概要のみ。解答・実演: 公開 |
 
 ## 元のカリキュラムとの接続（2026-12-18 の学習者の指示）
@@ -149,6 +149,7 @@ GPT による評価（`docs/prompts/curriculum_review.md` で依頼。採否は 
 | p30-kv_log | LevelDB の `log_reader.cc`（切れたレコードと CRC の扱い） |
 | p31-btree | bbolt の `node.go`（split・rebalance）と `bucket.go`（FillPercent） |
 | p32-mvcc | Badger の `txn.go`（読んだキーの衝突の確かめ） |
+| p46-db_ops | PostgreSQL の `proc.c`（CheckDeadLock: 見つけた側が自分を止める） |
 | p36-raft | etcd の raft |
 
 課題の重点（費用に対する効果から、短くしてよいもの）:
