@@ -38,3 +38,7 @@ get "$d/tini-0.19.0/tini.c" "https://raw.githubusercontent.com/krallin/tini/v0.1
 get "$d/linux-7.0/arch/arm64/kernel/ptrace.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/arch/arm64/kernel/ptrace.c?h=v7.0"  # p15 の x7
 get "$d/linux-7.0/mm/page_alloc.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/mm/page_alloc.c?h=v7.0"  # p24 の pageset
 get "$d/linux-7.0/arch/arm64/kernel/syscall.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/arch/arm64/kernel/syscall.c?h=v7.0"
+# p29（TCP の受信の再組み立て・ACK の処理・再送のタイマー・番号の比べ方）
+for f in net/ipv4/tcp_input.c net/ipv4/tcp_timer.c include/net/tcp.h; do
+  get "$d/linux-7.0/$f" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/$f?h=v7.0"
+done

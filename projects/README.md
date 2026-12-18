@@ -75,7 +75,7 @@ pNN-name/
 | [p26-event_loop](p26-event_loop/SUBJECT.md) | 03（p25 の後） | 解答あり（入門: `docs/loop_basics.md`） |
 | [p27-go_workers](p27-go_workers/SUBJECT.md) | 03（p25 の後） | 解答あり（入門: `docs/workers_basics.md`） |
 | [p28-cpp_containers](p28-cpp_containers/SUBJECT.md) | cpp_bridge（p01 の後） | 解答あり 31/31（入門: `docs/cpp_basics.md`） |
-| [p29-cs144](p29-cs144/SUBJECT.md) | 04（p28、p26 の後） | 概要のみ。解答: 非公開 |
+| [p29-cs144](p29-cs144/SUBJECT.md) | 04（p28、p26 の後） | 完了 checkpoint 0〜3・5・6（入門: `docs/tcp_basics.md`。解答は labs/ のみ） |
 | [p30-kv_log](p30-kv_log/SUBJECT.md) | 05（p03 の後） | 概要のみ。解答: 公開 |
 | [p31-btree](p31-btree/SUBJECT.md) | 05（p30 の後） | 概要のみ。解答: 公開 |
 | [p32-mvcc](p32-mvcc/SUBJECT.md) | 05（p31 の後） | 概要のみ。解答: 公開 |

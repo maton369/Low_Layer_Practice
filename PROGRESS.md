@@ -42,7 +42,8 @@
    - p25-thread_pool を作った（仕様・テスト 11 項目を ASan と TSan の 2 回・スターター・解答・入門、すべて公開）。gcc 15 の TSan は、pthread_cond_wait の中の __sigsetjmp の先頭の bti c で SIGILL になる（sigsetjmp だけでも再現。glibc の aarch64_bti を変えても同じ）ので、TSan は clang で作る。誤りを入れた 6 版はすべて失敗（try_submit の mutex なしの読みは、同時に呼ぶテストを足して初めて TSan が見つけた）。スレッドを毎回作る 1 秒 vs プール 14 ms、背圧で RSS 3 MiB vs 205 MiB、futex 2 万個で 13566 回。libuv の threadpool.c（idle_threads・exit_message）を読んだ。
    - p26-event_loop を作った（約束・ループの単体テスト 10 項目とエコーサーバーのテスト 9 項目・スターター・解答・入門、すべて公開）。誤りを入れた 4 版はすべて失敗（背圧の見張りを止めない誤りは、詰まっている間の CPU を測るテストを足して見つけた。結果の変わらない 2 版は外して docs 6 節に記録）。1 万接続で RSS +2 MB・スレッド 1。LT 10 回 vs ET 1 回。往復ごとの epoll_ctl(MOD) を省いた。Redis の ae.c・ae_epoll.c を読んだ。
    - p27-go_workers を作った（Go。仕様・go test -race のテスト 7 つ・スターター・解答・入門、すべて公開）。誤りを入れた 4 版はすべて失敗（Stream の ctx を見ない送信は、最初のテストがキャンセル後に読み捨てていて見逃した。読まない形に直して見つけた）。リークの例で goroutine 1000 個、pprof が 999 個を同じ行で示す、眠る goroutine は 1 個 2 KiB。errgroup と runtime/chan.go の chansend（sendq・gopark）を読んだ。03 の課題はこれで全部終わり。
-   - p28-cpp_containers を作った（C++20。仕様・31 項目のテストを std::vector にも流す・スターター・解答 2 ヘッダ・入門、すべて公開）。誤りを入れた 6 版はすべて失敗（v.push_back(v[0]) の順番は ASan、デストラクタの漏れは LeakSanitizer）。Vec の例外の道で新しい要素を壊し忘れる誤りを、書いている途中で直した。-O2 の機械語で、unique_ptr を値で渡すと番地渡し・呼び出し側で delete（noinline では呼び出しごと消され、noipa で見えた）。libstdc++ の _M_realloc_append を読んだ。次は p29-cs144（04。解答は labs/ のみ）
+   - p28-cpp_containers を作った（C++20。仕様・31 項目のテストを std::vector にも流す・スターター・解答 2 ヘッダ・入門、すべて公開）。誤りを入れた 6 版はすべて失敗（v.push_back(v[0]) の順番は ASan、デストラクタの漏れは LeakSanitizer）。Vec の例外の道で新しい要素を壊し忘れる誤りを、書いている途中で直した。-O2 の機械語で、unique_ptr を値で渡すと番地渡し・呼び出し側で delete（noinline では呼び出しごと消され、noipa で見えた）。libstdc++ の _M_realloc_append を読んだ。
+   - p29-cs144 完了（checkpoint 0〜3・5・6 のテストはすべて通過: 11・18・30・37・3・4 項目。解答は labs/cs144 のローカルのコミット 4294e09、push しない）。check1・3 の後半、check4、check7 は講義の環境やほかの受講者が要るのでできない。check3 のテストに合わせ、バイトストリームがエラーの後の書き込みを受け付けるように直した。Linux で ISN と SYN・FIN が番号を 1 つずつ使うこと、win は倍率 2^10 をかける前の値、窓の探りの間隔が 0.21・0.42・0.86 秒と 2 倍ずつ延びる、SYN の送り直しは最初 1 秒間隔（tcp_syn_linear_timeouts = 4）で後に 2 倍、ARP は問い合わせからも覚え基準 30 秒、ip route get の最長一致を観測。tcp_input.c の tcp_data_queue_ofo・tcp_rearm_rto、tcp_timer.c の tcp_retransmit_timer、tcp.h の before() を読んだ。次は p12-webserv
 4. 02-2 以降のモジュールも projects の課題（p17〜p47）として進める（2026-12-18 の学習者の指示）。順番は `projects/README.md` の「学習の順番」。p08 の次は p44、その次が p17（xv6 の syscall lab。解答は labs/ のみ）
 5. p09〜p16 のテストとスターターは、前提のモジュールに着いたときに作る（`projects/README.md` の一覧）
 
@@ -53,6 +54,8 @@
 - 2026-12-18: Bash のツールで 600 秒を超えてバックグラウンドに移った `docker compose run` は、ハーネスが「完了」と知らせた後もコンテナが動き続けることがある。続けて別のコンテナを起動すると、2 つが同時に同じ fs.img を使い、QEMU が「Failed to get "write" lock」で起動できなかった（p21）。長い処理の後は `docker ps` で終わったことを確かめ、必要なら `docker wait <名前>` で待つ
 
 ## 未解決の疑問
+
+- p29: Linux の SYN の送り直しで、1 秒の間隔が tcp_syn_linear_timeouts（4）より 1 回多い 5 回続き、tcp_syn_retries（6）より 1 回多い 7 回送り直した。total_rto を数える時点と retransmits_timed_out の判定は未読（`projects/p29-cs144/docs/tcp_basics.md` 5 節）
 
 - この環境（M4 上の Docker VM）のキャッシュラインは 64 か 128 か。偽共有は 64 バイト単位、stride の曲がり角は 128 バイトで、どちらの説でも説明できない観測が残った（`00_computer_systems/00-4_walkthrough.md` §3）。ネイティブ環境のハードウェアカウンタがあれば確かめられる
 - BusTub を Ubuntu 26.04 の GCC 15 / Clang 21 でビルドできるか（05 の前に確認）
