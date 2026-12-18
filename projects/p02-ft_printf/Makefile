@@ -9,7 +9,7 @@ INC      := -Iinclude -I$(LIBFT)/include
 LIBFTSRC := $(wildcard $(LIBFT)/src/*.c)
 TESTBIN  := build/test_ft_printf
 
-.PHONY: all test validate clean
+.PHONY: all test validate examples clean
 all: $(NAME)
 
 $(NAME): $(SRCS) include/ft_printf.h
@@ -28,6 +28,12 @@ validate:
 	@if ./build/v_starter > build/v_starter.log 2>&1; then echo "validate: NG（スターターでテストが通った）"; exit 1; else echo "validate: スターターではテストが失敗する: OK"; fi
 	$(CC) $(CFLAGS) $(SAN) $(INC) -o build/v_ref tests/test_ft_printf.c tests/reference/vdprintf_shim.c
 	./build/v_ref > build/v_ref.log 2>&1 && echo "validate: 参照の実装（vdprintf）でテストがすべて通る: OK" || { cat build/v_ref.log; echo "validate: NG"; exit 1; }
+
+# docs/varargs_basics.md の実行例。書式の警告はわざと使う書式があるので外す。
+examples: build/varargs
+build/varargs: examples/varargs.c
+	@mkdir -p build
+	$(CC) $(STD) -Wall -Wextra -Wno-format -g $< -o $@
 
 clean:
 	rm -rf build $(NAME)
