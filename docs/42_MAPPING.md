@@ -79,7 +79,7 @@
 | nm | 00-5 の ELF リーダー | 拡張（00-5 の ELF リーダーにシンボルの種類の表示を足す。独立した課題にしない） |
 | ft_ls | 02（ディレクトリ・stat） | 対象外（util lab の find と重なる） |
 | strace | 02（ptrace） | 新規 `p15-strace`（仕様のみ。02 の後半） |
-| ft_ping・ft_traceroute | 04（ICMP・raw socket） | 新規 `p16-ping`（仕様のみ。04） |
+| ft_ping・ft_traceroute | 04（ICMP・raw socket） | 新規 `p16-ping`（解答あり。C、raw と ping ソケット、iputils と比べる） |
 | kfs（Kernel From Scratch） | 02 の xv6 | 対象外（xv6 の lab で同じ原理を扱う） |
 | famine・pestilence・war・death（ウイルス開発） | 09 | 対象外（自己増殖するコードの作成は、このリポジトリの安全の方針と目的の範囲外） |
 | scop（OpenGL） | なし | 対象外（グラフィックス API の学習は目的と外れる） |

@@ -50,3 +50,7 @@ done
 for f in print-tcp.c print-domain.c print-ip.c print-ip6.c print-udp.c print-icmp.c print-arp.c print-ether.c; do
   get "$d/tcpdump-4.99.6/$f" "https://raw.githubusercontent.com/the-tcpdump-group/tcpdump/tcpdump-4.99.6/$f"
 done
+# iputils 20250605（p16 の ping）
+for f in ping/ping.c ping/ping_common.c ping/ping.h; do
+  get "$d/iputils-20250605/$f" "https://raw.githubusercontent.com/iputils/iputils/20250605/$f"
+done

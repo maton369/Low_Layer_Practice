@@ -62,7 +62,7 @@ pNN-name/
 | [p13-packet_parser](p13-packet_parser/SUBJECT.md) | 04（p29 の後） | 解答あり tcpdump と 62 行一致（入門: `docs/packet_basics.md`） |
 | [p14-raytracer](p14-raytracer/SUBJECT.md) | 00-2 | 仕様の概要のみ（任意） |
 | [p15-strace](p15-strace/SUBJECT.md) | 02 | 解答あり 10/10（入門: `docs/strace_basics.md`） |
-| [p16-ping](p16-ping/SUBJECT.md) | 04 | 仕様の概要のみ |
+| [p16-ping](p16-ping/SUBJECT.md) | 04（p13、p29 の後） | 解答あり iputils と形を比べる（入門: `docs/ping_basics.md`） |
 | [p17-xv6_syscall](p17-xv6_syscall/SUBJECT.md) | 02-2（p03 の後） | 完了 45/45（入門: `docs/syscall_basics.md`。解答は labs/ のみ） |
 | [p18-xv6_pgtbl](p18-xv6_pgtbl/SUBJECT.md) | 02-3（p17 の後） | 完了 41/41（入門: `docs/pgtbl_basics.md`。解答は labs/ のみ） |
 | [p19-xv6_traps](p19-xv6_traps/SUBJECT.md) | 02-4（p18 の後） | 完了 95/95（入門: `docs/traps_basics.md`。解答は labs/ のみ） |
@@ -145,6 +145,7 @@ GPT による評価（`docs/prompts/curriculum_review.md` で依頼。採否は 
 | p29-cs144 | Linux の TCP（`net/ipv4/tcp_input.c`）を tcpdump と合わせて |
 | p12-webserv | nginx の要求の解析（`ngx_http_parse.c`・`ngx_http_request.c`） |
 | p13-packet_parser | tcpdump の `print-tcp.c`（相対の番号・切り詰め）と `print-domain.c`（名前の圧縮） |
+| p16-ping | iputils の `ping_common.c`（統計・終わり方）と `ping.c`（誤りの列） |
 | p30〜p32 | bbolt か SQLite |
 | p36-raft | etcd の raft |
 
