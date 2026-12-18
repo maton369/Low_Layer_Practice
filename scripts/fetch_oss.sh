@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# projects の「実物を読む」で読む OSS のファイルを labs/oss/ に取得する（labs/ は git 管理外）。
+# 実行: docker compose run --rm lab bash scripts/fetch_oss.sh（musl だけはホストで取得する。下の注）
+# 版はコンテナに入っているものに合わせる（glibc 2.43、util-linux 2.41.3）。musl は読みやすさのため（v1.2.5。git.musl-libc.org に接続できなかったので、musl.libc.org のリリースのアーカイブから）。
+set -eu
+d=/work/labs/oss
+
+get() {  # get <保存先> <URL>
+  mkdir -p "$(dirname "$1")"
+  curl -fsSL "$2" -o "$1" || { echo "取得できない: $2" >&2; rm -f "$1"; }
+}
+
+# musl はコンテナから musl.libc.org に接続できなかったので、ホストで取得して読むファイルだけを取り出した（2026-12-18）:
+#   curl -fsSL https://musl.libc.org/releases/musl-1.2.5.tar.gz -o musl-1.2.5.tar.gz
+#   SHA-256 a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4（公式の値・署名とは照合していない）
+for f in libio/iogetdelim.c; do
+  get "$d/glibc-2.43/$f" "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=$f;hb=glibc-2.43"
+done
+for f in text-utils/hexdump-display.c text-utils/hexdump.c text-utils/hexdump-parse.c; do
+  get "$d/util-linux-2.41.3/$f" "https://raw.githubusercontent.com/util-linux/util-linux/v2.41.3/$f"
+done
+find "$d" -type f \( -name '*.c' -o -name '*.S' \) -exec wc -l {} +

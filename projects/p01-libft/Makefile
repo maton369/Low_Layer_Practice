@@ -6,7 +6,7 @@ SRCS    := $(wildcard src/*.c)
 INC     := -Iinclude
 TESTBIN := build/test_libft
 
-.PHONY: all test validate examples clean
+.PHONY: all test validate examples observe clean
 all: $(NAME)
 
 # 後の課題がリンクする静的ライブラリ（サニタイザなし）。
@@ -35,6 +35,13 @@ examples: build/addresses
 build/addresses: examples/addresses.c
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(SAN) $< -o $@
+
+# docs/memory_basics.md の「観測の実演」。gdb で 1 行ずつ追えるように最適化なし（-O0）でビルドする。
+observe:
+	@mkdir -p build
+	$(CC) $(STD) $(WARN) -g -O0 $(INC) -o build/observe_memmove examples/observe_memmove.c src/mem.c
+	$(CC) $(CFLAGS) $(SAN) $(INC) -o build/overflow examples/overflow.c src/mem.c
+	$(CC) $(STD) $(WARN) -g -O0 -o build/which_strlen examples/which_strlen.c
 
 clean:
 	rm -rf build $(NAME)

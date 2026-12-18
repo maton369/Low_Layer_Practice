@@ -103,6 +103,85 @@ docker compose run --rm lab bash -c 'cd projects/p02-ft_printf && make -s exampl
 - `va_list` を値で渡して、呼んだ先で `va_arg` すると、呼び出し側の `ap` はその後使えなくなる、と規格で決まっています（C17 7.16）。
 - 番地で渡せば、呼んだ先で進めた位置が、呼び出し側の `ap` にそのまま残ります。次の `%` の変換で、続きから取り出せます。
 
+## 6. 観測の実演（strace で write の回数を見る）
+
+`ft_printf` と標準の `printf` を 3 回ずつ呼ぶプログラム（[`examples/writes.c`](../examples/writes.c)）を、strace（プログラムが呼んだシステムコールを表示する道具）で動かしました。出力は pipe（`| cat`）に流しています。
+
+```sh
+docker compose run --rm lab bash projects/p02-ft_printf/examples/run_observe.sh
+```
+
+```
+write(1, "ft_printf 1: 1\n", 15)        = 15
+write(1, "ft_printf 2: two\n", 17)      = 17
+write(1, "ft_printf 3: ff\n", 16)       = 16
+write(1, "printf 1: 1\nprintf 2: two\nprintf"..., 39) = 39    ← printf の 3 回分が 1 回にまとまった
+```
+
+- `ft_printf` は、1 回の呼び出しの終わりに `out_finish` で書き出すので、呼び出しごとに 1 回の write です【観測】。
+- 標準の `printf` は stdio のバッファにため、出力先が端末でないとき（pipe・ファイル）は、バッファが一杯になるかプログラムが終わるまで書きません（全バッファ）。端末のときは改行ごとに書きます（行バッファ）【環境（glibc の stdio。C の規格は「端末なら行バッファにしてよい」程度しか決めていない）】。`stdbuf -oL` で行バッファにすると、printf も 1 行ごとの write になりました【観測】。
+- **混ぜて使うときの注意**: ft_printf はすぐに write し、printf はためるので、交互に呼ぶと、出力の順番が呼んだ順と変わることがあります。この例でも、printf の 3 行は最後にまとめて出ています。p04 以降で両方を使うときは、どちらか一方にするか、`fflush(stdout)` を挟みます。
+
+## 7. 実物を読む（musl の vfprintf）
+
+この環境で動く glibc の printf は、書式の処理が多くのファイルに分かれていて大きいので、**musl libc 1.2.5 の `src/stdio/vfprintf.c`**（703 行、MIT ライセンス）を読みます。取得の方法は `../p01-libft/docs/memory_basics.md` の 11 節と同じ（`labs/oss/musl-1.2.5/`）。以下は、読んだ結果のまとめです（実行して確かめたものではなく、コードを読んだ結果）。
+
+### 7.1 全体の流れは ft_printf と同じ形
+
+`printf_core` 関数（430 行目〜）の `for (;;)` のループが、ft_printf の `while (*pos != '\0')` にあたります。
+
+| 処理 | musl | ft_printf |
+|---|---|---|
+| `%` までの文字をまとめて出す | `for (a=s; *s && *s!='%'; s++);` → `out(f, a, l)` | `run_end` まで進めて `out_bytes` |
+| フラグを読む | `fl |= 1U<<*s-' '`（フラグごとに 1 ビット） | `spec->minus = 1` など（フラグごとに 1 つの欄） |
+| 幅・精度を読む | `getint(&s)` | `read_number` |
+| 値を取り出す | `pop_arg(&arg, st, ap)` | 変換ごとの `va_arg` |
+| 並べて出す | `pad(' ')` → 前置き → `pad('0')` → 本体 → `pad(' ')` | `put_padded` の [空白][前置き][0 埋め][本体][空白] |
+
+並べ方の 4 つの部分は、ft_printf の `put_padded` と同じ順でした。
+
+### 7.2 長さ修飾子を表（状態機械）で読む
+
+musl は `%ld`・`%lld`・`%hhx` のような長さ修飾子（`l`・`ll`・`h`・`hh`・`z` など）に対応するため、**2 次元の表** `states[状態][文字]` を使います（49 行目〜）。
+
+```c
+static const unsigned char states[]['z'-'A'+1] = {
+	{ /* 0: bare types */
+		S('d') = INT, S('i') = INT, S('u') = UINT, S('x') = UINT, ...
+		S('l') = LPRE, S('h') = HPRE, ...      // 'l' を読んだら「l の後」の状態へ
+	}, { /* 1: l-prefixed */ ...
+```
+
+`%ld` なら、状態 0 で `l` → 状態 LPRE、そこで `d` → LONG（long を取り出す）。ft_printf は長さ修飾子を扱わないので表が要りませんでしたが、組み合わせが増えると、if を並べるより表のほうが読みやすく、漏れも見つけやすくなります。
+
+### 7.3 格上げを、取り出す側で戻す
+
+`pop_arg`（109 行目〜）の `char` と `short` の行:
+
+```c
+	break; case SHORT:	arg->i = (short)va_arg(*ap, int);
+	break; case CHAR:	arg->i = (signed char)va_arg(*ap, int);
+```
+
+3 節の「既定の実引数の格上げ」のとおり、`char` や `short` も `int` として取り出し、それから元の型に戻しています。ft_printf の `conv_char` と同じ考え方です。
+
+### 7.4 大文字の 16 進を、1 ビットで小文字にする
+
+```c
+static const char xdigits[16] = { "0123456789ABCDEF" };
+static char *fmt_x(uintmax_t x, char *s, int lower)
+{
+	for (; x; x>>=4) *--s = xdigits[(x&15)]|lower;
+	return s;
+}
+```
+
+`lower` には `t&32`（変換の文字 `'x'` なら 32、`'X'` なら 0）が渡ります。`'A'`（0x41）に 32（ビット 5）を OR すると `'a'`（0x61）になります（`../p01-libft/src/ctype.c` の ft_toupper の図と同じビット）。数字の `'0'`〜`'9'`（0x30〜0x39）はもともとビット 5 が 1 なので、OR しても変わりません。表を 2 つ持たずに、1 つの表とビット演算で済ませています。
+
+### 7.5 glibc と musl で結果が違う所
+
+`case 'p':` の行は `p = MAX(p, 2*sizeof(void*));` で、ポインタを 16 桁になるまで 0 で埋めると読めます（`0x0000ffffc166a9f0` のような形）【コードを読んだ推測。musl では動かしていない】。glibc は 0 で埋めません（`0xffffc166a9f0`）【観測（テストの比較で確認）】。また glibc は NULL を `(nil)` と書きますが、musl のこの版の `%p` には `(nil)` の処理が見当たりません。printf の書式の細部は、規格が決めていない所（`%p` の形など）で、ライブラリごとに違います【仕様（`%p` の形は処理系定義）】。テストを glibc の出力と比べているのは、この環境で使われるのが glibc だからです。
+
 ## 用語
 
 | 用語 | 英語 | 意味 |

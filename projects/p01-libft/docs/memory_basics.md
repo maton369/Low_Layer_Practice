@@ -231,6 +231,174 @@ block-beta
 | 仮想アドレス → 物理アドレス | ページテーブルで番地を置き換える | p18-xv6_pgtbl |
 | CPU キャッシュ | 書いた 1 バイトを含む 64 バイトの塊がキャッシュに入る | 00-4（この環境のキャッシュラインの大きさは未確定） |
 
+## 10. 観測の実演（gdb・ASan で見る）
+
+`mem.c` のコメントの図が、実際の実行でもそうなっているかを道具で確かめます。すべて次の 1 行で実行できます。
+
+```sh
+docker compose run --rm lab bash projects/p01-libft/examples/run_observe.sh
+```
+
+### 10.1 gdb で ft_memmove の箱の書き換えを 1 回ずつ見る
+
+`ft_memmove(buf + 2, buf, 4)`（buf = `"abcdo"`）を、gdb（デバッガ。プログラムを途中で止めて中身を見る道具）で動かしました。手順は [`examples/memmove.gdb`](../examples/memmove.gdb) です。ループが 1 行に書かれているので、行で止めると 1 回ずつにはなりません。そこで **watchpoint**（指定した番地の中身が変わったら止める仕組み）で、`buf[0]`〜`buf[5]` の 6 バイトを見張りました。
+
+```
+Breakpoint 1, ft_memmove (dst=0xffffc166a9f2, src=0xffffc166a9f0, n=4) at src/mem.c:188
+n = 4、dst − src = 2
+Hardware watchpoint 2: -location *(char (*)[6])src
+
+Old value = "abcdo"      New value = "abcdod"     ← 1 回目: dst[3]（085）に 'd'
+Old value = "abcdod"     New value = "abcdcd"     ← 2 回目: dst[2]（084）に 'c'
+Old value = "abcdcd"     New value = "abcbcd"     ← 3 回目: dst[1]（083）に 'b'
+Old value = "abcbcd"     New value = "ababcd"     ← 4 回目: dst[0]（082）に 'a'
+```
+
+（出力の一部。各回とも `src/mem.c:209`（後ろから写すループの行）で止まった）
+
+- `mem.c` の「後ろから写すと正しい」の表と、1 回ずつ同じ順で変わりました【観測】。
+- `Hardware watchpoint` は、CPU の見張りの機能（デバッグレジスタ）を使ったという意味です【環境】。
+- gdb は「番地のランダム化（ASLR）を止められない」と警告しました。コンテナの中では、その操作（personality システムコール）が許されていないためです【環境】。番地が実行ごとに変わるのはそのためです。
+
+使った gdb の命令:
+
+| 命令 | 意味 |
+|---|---|
+| `break ft_memmove` | その関数に入ったら止める |
+| `x/6c src` | src の番地から 6 バイトを文字として表示する（x = examine） |
+| `watch -l 式` | 式の番地の中身が変わったら止める |
+| `continue` | 次に止まるまで進める |
+| `finish` | 今の関数から戻るまで進め、戻り値を表示する |
+
+### 10.2 範囲外の書き込みを ASan で見る
+
+8 個の箱しかない `buf` に `ft_memset(buf, 'A', 9)` で 9 バイト書くと（[`examples/overflow.c`](../examples/overflow.c)）、ASan はこう報告しました（抜粋）。
+
+```
+ERROR: AddressSanitizer: stack-buffer-overflow on address 0xfbffab0f0028
+WRITE of size 1 at 0xfbffab0f0028 thread T0
+    #0 in ft_memset src/mem.c:98          ← 書いた場所（ループの行）
+    #1 in main examples/overflow.c:7      ← それを呼んだ場所
+  This frame has 1 object(s):
+    [32, 40) 'buf' (line 6) <== Memory access at offset 40 overflows this variable
+=>0xfbffab0f0000: f1 f1 f1 f1 00[f3]f3 f3
+```
+
+読み方:
+
+- `stack-buffer-overflow`: スタックに置いた配列の外への読み書き。`WRITE of size 1`: 1 バイト書いた
+- `#0`・`#1`: どの関数のどの行で起きたか（下が呼んだ側）
+- `[32, 40) 'buf'`: buf は、関数のスタックの 32 バイト目から 40 バイト目の手前まで。40 バイト目への書き込みが範囲外
+- 最後の行は ASan の「影のメモリ」（8 バイトごとに 1 バイトの印）です。`00` は 8 バイトとも使ってよい箱、`f1` は配列の前、`f3` は配列の後ろの立ち入り禁止の箱。`[f3]` が、書いてしまった場所です【環境（ASan の仕組み）】
+
+ASan は、配列の前後にわざと立ち入り禁止の箱を置き、そこに触れたら止めます。ASan なしで同じことをすると、何が起きるかは決まっていません（未定義動作【仕様】）。
+
+### 10.3 実際に動いている strlen は何か
+
+このプログラムが `strlen` を呼ぶと、実際にはどの関数に入るかを gdb で見ました（[`examples/which_strlen.gdb`](../examples/which_strlen.gdb)）。
+
+```
+Breakpoint 2.1, __strlen_asimd () at ../sysdeps/aarch64/multiarch/strlen_asimd.S:89
+__strlen_asimd in section .text of /usr/lib/aarch64-linux-gnu/libc.so.6
+=> <__strlen_asimd>:     bti  c
+   <__strlen_asimd+4>:   and  x4, x0, #0xfff
+   <__strlen_asimd+8>:   cmp  x4, #0xfe0
+```
+
+- 入ったのは glibc の `__strlen_asimd` でした【観測】。名前の ASIMD は、AArch64 の SIMD 命令（1 命令で 16 バイトなどをまとめて処理する命令）のことです。
+- glibc は、同じ `strlen` について CPU ごとに速い版をいくつか持ち、プログラムの起動時に CPU を調べて 1 つを選びます（IFUNC という仕組み）【環境】。gdb が `2 locations` と表示したのは、そのためと考えられます【推測】。
+- 最初の 2 命令は、文字列の番地の下 12 ビット（4 KiB のページの中の位置）が `0xfe0` より大きいか、つまりページの終わりの 32 バイト以内かを調べていると読めます【推測。glibc のこのファイルは読んでいない】。まとめて読むときに、まだ使えない次のページまで読んで落ちないようにするためだと考えられます。
+
+`ft_strlen` は 1 バイトずつ調べますが、実際の環境ではこのように、まとめて調べる版が動いています。次の節で、もっと読みやすい musl の C の版を読みます。
+
+## 11. 実物を読む（musl libc の文字列・メモリの関数）
+
+同じ関数を、実際の C ライブラリがどう書いているかを読みます。この環境で動いているのは glibc ですが、glibc の速い版はアセンブリなので、C で書かれていて短い **musl libc 1.2.5** を読みます。ファイルは `labs/oss/musl-1.2.5/`（`scripts/fetch_oss.sh` の手順で取得。git 管理外）です。musl のライセンスは MIT です。以下の引用は、説明に必要な部分だけです。
+
+### 11.1 strlen: 8 バイトずつ 0 を探す（`src/string/strlen.c`、22 行）
+
+```c
+#define ALIGN (sizeof(size_t))
+#define ONES ((size_t)-1/UCHAR_MAX)
+#define HIGHS (ONES * (UCHAR_MAX/2+1))
+#define HASZERO(x) ((x)-ONES & ~(x) & HIGHS)
+
+size_t strlen(const char *s)
+{
+	const char *a = s;
+	for (; (uintptr_t)s % ALIGN; s++) if (!*s) return s-a;   // (1)
+	for (w = (const void *)s; !HASZERO(*w); w++);              // (2)
+	s = (const void *)w;
+	for (; *s; s++);                                           // (3)
+	return s-a;
+}
+```
+
+（`#ifdef __GNUC__` と型の宣言は省略した）
+
+1. 番地が 8 の倍数になるまで、1 バイトずつ調べる。
+2. 8 の倍数になったら、8 バイトを 1 つの数（`size_t`、1 ワード）として読み、その中に 0 の箱があるかを **1 回の計算で** 調べる。なければ次の 8 バイトへ。
+3. 0 を含むワードが見つかったら、その中を 1 バイトずつ調べて、正確な位置を出す。
+
+`HASZERO` の計算を、8 バイト `"hello\0xy"` で確かめました（Python で計算。1 列が 1 バイト、左が小さい番地）。
+
+```
+  ONES  = 0x0101010101010101（どのバイトも 01）    HIGHS = 0x8080808080808080（どのバイトも 80）
+
+  x            68 65 6c 6c 6f 00 78 79      "hello\0xy"
+  x − ONES     67 64 6b 6b 6e ff 76 78      各バイトから 1 を引く。00 だけが ff になる（借りが次へ伝わり 78 → 76）
+  ~x           97 9a 93 93 90 ff 87 86      各ビットを反転。00 だけが ff になる
+  & HIGHS      00 00 00 00 00 80 00 00      両方で最上位のビットが 1 のバイトだけが残る → 0 でない = 0 の箱がある
+```
+
+`"abcdefgh"` では結果が全部 `00`（0 の箱がない）でした【観測】。
+
+- 1 バイトから 1 を引いて最上位のビットが 1 になるのは、そのバイトが `00` か `0x81` 以上のときです。`~x` の最上位のビットが 1 になるのは、`0x7f` 以下のときです。両方を満たすのは `00` だけなので、「0 の箱があるか」を間違えません【簡略化】。本当は下のバイトからの借り（`00 − 01` が上のバイトに 1 を借りる）があり、0 の箱より上のバイトが `80` になることもあります（例: `00` の次が `01`）。しかし借りは 0 の箱があるときにしか起きないので、「あるか、ないか」の答えは変わりません。どのバイトが 0 かは、(3) で 1 バイトずつ確かめます【仕様（整数の計算の性質）】。
+- (1) で先に 8 の倍数の番地にそろえるのは、そろった 8 バイトは 4 KiB のページの境目をまたがないからです。文字列が終わった後ろの数バイトを読んでも、まだ使えないページには触れません【環境】。ただし C の規格から見ると、配列の外を読むことになります。musl は、型に `__may_alias__`（GCC の拡張）を付けるなど、コンパイラの動作に頼って書いています【環境】。同じことを `ft_strlen` で書くと、ASan が範囲外の読み取りとして止めます。標準ライブラリだから許されている書き方です。
+
+### 11.2 memmove: 重なりの判定を 1 回の比較で（`src/string/memmove.c`、42 行）
+
+```c
+	if (d==s) return d;
+	if ((uintptr_t)s-(uintptr_t)d-n <= -2*n) return memcpy(d, s, n);   // 重ならない → memcpy に任せる
+	if (d<s) {
+		... 前から写す（番地の 8 での余りが同じなら、8 バイトずつ）
+	} else {
+		... 後ろから写す（同じく 8 バイトずつ）
+	}
+```
+
+2 行目は、符号なしの数の回り込み（`str.c` の size_t の説明）を使った判定です。n = 4 で計算しました。
+
+| src | dst | s − d − n | −2n（= 0xff…f8） | 結果 |
+|---|---|---|---|---|
+| 0x80 | 0x82 | 0xff…fa | 0xff…f8 | 大きい → 重なる |
+| 0x82 | 0x80 | 0xff…fe | 0xff…f8 | 大きい → 重なる |
+| 0x80 | 0x84 | 0xff…f8 | 0xff…f8 | 以下 → 重ならない（隣り合うだけ）→ memcpy |
+| 0x90 | 0x80 | 0x0c | 0xff…f8 | 以下 → 重ならない → memcpy |
+
+「2 つの範囲の距離 |s − d| が n 以上か」を、符号なしの引き算 1 回と比較 1 回で調べています【仕様（符号なしの計算は 2^64 で回り込む）】。`ft_memmove` は「dst が後ろで重なるときだけ後ろから」としましたが、musl は「重ならなければ memcpy、重なるなら向きを選ぶ」という分け方です。
+
+### 11.3 memchr: 探すバイトを 8 個並べて XOR（`src/string/memchr.c`、27 行）
+
+```c
+	c = (unsigned char)c;                       // ft_memchr と同じ変換
+	size_t k = ONES * c;                        // 'l'（0x6c）なら 0x6c6c6c6c6c6c6c6c
+	for (w = (const void *)s; n>=SS && !HASZERO(*w^k); w++, n-=SS);
+```
+
+8 バイトと `k` の XOR（ビットごとに、同じなら 0）を取ると、探すバイトと同じ箱だけが `00` になります。それを strlen と同じ `HASZERO` で探しています。
+
+### 11.4 ft_ の版との比べ方
+
+| | ft_（p01） | musl | glibc（この環境で動く版） |
+|---|---|---|---|
+| 1 回に調べる量 | 1 バイト | 8 バイト（ワード） | 16 バイトなど（SIMD 命令） |
+| 書き方 | C の規格の範囲だけ | C ＋ コンパイラの拡張 | アセンブリ |
+| 配列の外を読むか | 読まない | ワードの中の残りを読むことがある | ページをまたがない範囲で読む（推測） |
+
+速さの比べ方（1 バイトずつと 8 バイトずつで、長さ 10・1000・100 万の文字列）は、SUBJECT.md の「発展」にあります。
+
 ## 用語
 
 | 用語 | 英語 | 意味 |
@@ -238,6 +406,10 @@ block-beta
 | バイト | byte | 8 ビット。0〜255 の数 1 つ。メモリの箱 1 つ分 |
 | 番地 | address | 箱の通し番号。`%p` で表示できる。プログラムが見るのは仮想アドレス |
 | 仮想アドレス | virtual address | プロセスごとの番地。OS と CPU が物理アドレスに置き換える |
+| デバッガ | debugger | プログラムを途中で止めて、変数やメモリを見る道具（gdb） |
+| watchpoint | watchpoint | 指定した番地の中身が変わったら止める gdb の仕組み |
+| SIMD | single instruction, multiple data | 1 命令で複数のバイト（16 バイトなど）をまとめて処理する命令。AArch64 では ASIMD（NEON） |
+| ワード | word | CPU が一度に扱う大きさの数。この環境では 8 バイト（size_t） |
 | 未定義動作 | undefined behavior | 規格が結果を決めていない操作。何が起きてもよい（配列の外への書き込みなど） |
 | ポインタ | pointer | 番地を中身に持つ変数。`T *p` は「T 型の箱の列の番地」 |
 | 指す | point to | ポインタの中身の番地にある箱のこと |

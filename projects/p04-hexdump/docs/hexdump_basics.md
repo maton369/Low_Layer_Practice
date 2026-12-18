@@ -83,6 +83,89 @@
 - 1 行ごとに write すると、65536 回になります（SUBJECT.md の問い 4）。
 - read の回数には、プログラムの起動時に共有ライブラリを読む分も含まれます（入力の 1 MiB は 16 回 + EOF の 1 回）。
 
+## 6. 観測の実演（strace で open・read・write を見る）
+
+存在しないファイル `nope`、1 バイトの `one`（`A`）、16 バイトの `sixteen` を続けて渡しました。
+
+```sh
+docker compose run --rm lab bash projects/p04-hexdump/examples/run_observe.sh
+```
+
+```
+openat(AT_FDCWD, "build/nope", O_RDONLY) = -1 ENOENT (No such file or directory)
+write(2, "ft_hexdump: ", 12)            = 12
+write(2, "build/nope", 10)              = 10
+write(2, ": ", 2)                       = 2
+write(2, "No such file or directory", 25) = 25
+write(2, "\n", 1)                       = 1
+openat(AT_FDCWD, "build/one", O_RDONLY) = 3
+read(3, "A", 65536)                     = 1
+read(3, "", 65536)                      = 0
+close(3)                                = 0
+openat(AT_FDCWD, "build/sixteen", O_RDONLY) = 3
+read(3, "0123456789abcdef", 65536)      = 16
+read(3, "", 65536)                      = 0
+close(3)                                = 0
+write(1, "00000000  41 30 31 32 33 34 35 3"..., 152) = 152
++++ exited with 1 +++
+```
+
+（起動時の共有ライブラリの読み込みは除いた）
+
+- `nope` は open が −1 と `ENOENT` を返し、エラーを書いて次のファイルへ進みました。終了コードは 1 です【観測】。
+- `one` の `A` と `sixteen` の 16 バイトは、1 本の入力としてつながり、1 行目が `41 30 31 …`（`A0123456789abcde`）になりました。ファイルの境目が行の途中に来ています【観測】。
+- 標準出力への write は、最後の 1 回（2 行と長さの行で 152 バイト）だけでした【観測】。
+- 一方、標準エラーへのエラーの文は、`ft_putstr_fd` を部品ごとに呼んだので 5 回の write に分かれました【観測】。標準エラーは出力の順番が大事なので、すぐ書くこと自体は正しいのですが、1 つの文を 1 回の write にまとめたほうが、ほかのプロセスの出力と混ざりにくくなります。改善できる点です。
+
+## 7. 実物を読む（util-linux の hexdump）
+
+この環境で動いている util-linux 2.41.3 の hexdump のうち、`text-utils/hexdump-display.c` の `get` 関数（16 バイトの塊を読む所、335 行目〜）を読みました。取得の方法は `scripts/fetch_oss.sh`（git 管理外の `labs/oss/util-linux-2.41.3/`）。ライセンスは GPL です。以下は、読んだ結果のまとめです。
+
+### 7.1 "*" の判定は 4 つの状態
+
+```c
+enum _vflag vflag = FIRST;
+...
+		if (!(need -= n)) {                                   // 16 バイト（blocksize）たまった
+			if (vflag == ALL || vflag == FIRST ||
+			    memcmp(curp, savp, hex->blocksize) != 0) {    // 最初の塊か、直前と違う → 表示する
+				if (vflag == DUP || vflag == FIRST)
+					vflag = WAIT;
+				return(curp);
+			}
+			if (vflag == WAIT)                                // 直前と同じで、まだ "*" を出していない
+				printf("*\n");
+			vflag = DUP;                                      // 同じ塊が続いている
+```
+
+| 状態 | 意味 | `src/dump.c` の対応 |
+|---|---|---|
+| FIRST | まだ 1 つも表示していない | `have_prev == 0` |
+| WAIT | 表示した直後。次が同じなら `*` を出す | `squeezing == 0` |
+| DUP | `*` を出した後、同じ塊が続いている | `squeezing == 1` |
+| ALL | `-v` を付けたとき。省略しない | （対応なし） |
+
+`src/dump.c` は 2 つの欄（`have_prev` と `squeezing`）で、hexdump は 1 つの状態の変数で、同じことを表しています。
+
+### 7.2 直前の塊は、写さずに箱を入れ替える
+
+```c
+	static u_char *curp, *savp;
+	...
+	} else {
+		tmpp = curp;          // 今の塊の箱と、直前の塊の箱を入れ替える
+		curp = savp;
+		savp = tmpp;
+```
+
+`src/dump.c` は、毎回 16 バイトを `prev` に写しています（`ft_memcpy`）。hexdump は、箱を 2 つ用意して、指す番地（ポインタ）だけを入れ替えます。16 バイトでは差はわずかですが、塊が大きいときは写すより速い方法です。
+
+### 7.3 複数のファイルは、標準入力を付け替えて 1 本にする
+
+`get` は、いつも `stdin` から `fread` で読みます。ファイルを読み終えると `next()` を呼び、次のファイルを `stdin` に付け替えます（同じファイルの `next` 関数。中は読んでいない）。そのため、ファイルの境目をまたいで 16 バイトの塊が作られます。`src/main.c` が `dump_feed` に読んだバイトを渡し続けるのと、同じ結果になります。
+
+5 節で、システムの hexdump の read と write が 4 KiB ずつだったのは、この `fread`（stdio）のバッファの大きさによると考えられます【推測】。
+
 ## 用語
 
 | 用語 | 英語 | 意味 |
