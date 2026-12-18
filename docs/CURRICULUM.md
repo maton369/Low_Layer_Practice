@@ -212,3 +212,22 @@ flowchart LR
 - 検索エンジン、NoSQL の各種類、ORM: 05 の B+Tree・LSM の基礎の応用として必要時に扱う
 - テンプレートメタプログラミング、Rust のマクロと variance、リフレクション: 言語の深掘りで、目的への寄与が小さい
 - WASM、組み込み、GUI、ゲーム、LLM 統合: 対象職種から外れる
+
+## 5. projects/: 仕様から自分で実装する課題
+
+2026-12-18 に学習者の指示で追加。42 のカリキュラムを参考に、モジュールで学んだ原理を「仕様だけを手がかりに自分で設計・実装する」課題として `projects/` に置く。モジュールと大学の課題は置き換えない。
+
+- 対応表・分類（既存・拡張・新規・対象外）・資料の信頼度: `docs/42_MAPPING.md`
+- 課題の一覧・進め方・テストの実行: `projects/README.md`
+- 進め方の違い: `projects/` だけは解答をエージェントが書かない（`AGENTS.md` §2）
+
+| 前提のモジュール | 取り組める課題 |
+|---|---|
+| 00・01 | p01-libft → p02-ft_printf → p03-get_next_line → p04-hexdump、p05-push_swap、p06-malloc |
+| 02-1 | p07-pipex |
+| 02 のシグナル（02-8） | p08-minitalk、p09-minishell |
+| 02 の後半 | p11-container、p15-strace |
+| 03 | p10-philosophers |
+| 04 | p12-webserv、p13-packet_parser、p16-ping |
+| 任意 | p14-raytracer |
+

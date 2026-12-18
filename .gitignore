@@ -14,3 +14,12 @@ bin/
 *.o
 *.out
 perf.data*
+
+# projects/ の生成物（ライブラリと実行ファイル。build/ は上で除外済み）
+/projects/*/*.a
+/projects/*/*.so
+/projects/p04-hexdump/ft_hexdump
+/projects/p05-push_swap/push_swap
+/projects/p07-pipex/pipex
+/projects/p08-minitalk/server
+/projects/p08-minitalk/client

@@ -42,6 +42,7 @@ docker compose run --rm lab scripts/verify-env.sh # 環境の動作確認
   → 08 性能と信頼性 → 10 OSS 開発
 09 セキュリティと正しさ: 全モジュールで横断して扱う
 06 コンパイラと VM: 発展（05 以降に任意で）
+projects/: 仕様から自分で実装する課題（42 型）。前提のモジュールを終えたものから並行して取り組む
 ```
 
 ## 文書
@@ -55,3 +56,4 @@ docker compose run --rm lab scripts/verify-env.sh # 環境の動作確認
 | `docs/SKILL_MATRIX.md` | 理解度（Level 0〜5）と目標 |
 | `docs/adr/` | 設計判断の記録 |
 | `NN_<module>/` | 各モジュールの `README.md`（目標）、`DESIGN.md`（Mini-RFC）、`EXERCISES.md`、`RESULTS.md` |
+| `projects/` | 42 のカリキュラムを参考にした、仕様から自分で実装する課題（`projects/README.md`、対応表は `docs/42_MAPPING.md`） |

@@ -1,28 +1,20 @@
 # 進捗と再開情報
 
-## 現在の状態（2026-12-17）
+## 現在の状態（2026-12-18）
 
 - 計画は承認済み。Docker 環境は構築・検証済み（`docs/adr/0001-learning-environment.md`）。amd64 のエミュレーション実行用に `lab-amd64` サービスがある
-- モジュール 00（計算機システム）: 完了（00-1〜00-5）
-- **モジュール 01（データ構造とメモリ）: 完了**（01-1〜01-7）。01-7 メモリアロケーションと所有権の Step 1〜8 を終えた（Step 9 は行わない）
+- モジュール 00・01: 完了
+- モジュール 02（OS）: トピックを 9 つに分けた（`02_operating_systems/README.md`）。02-1 Unix のプロセスとファイル（xv6 util lab、131/131）の Step 1〜8 を終えた
+- 6.1810 の lab の解答は `labs/xv6-labs-2025` にだけ置く（公開しない）。課題の Makefile に `-march=rv64gc` を足す修正が必要（README に記載）
 - 進め方: 予測・実装・調査はエージェントが実演する。00-3 以降は理解度確認を行わず、学習者が読んで質問する（`AGENTS.md` §2）
-- push は学習者が `!` で行う（サンドボックスが `~/.ssh` を読めないため）
-
-## 01-7 の記録
-
-| ファイル | 内容 |
-|---|---|
-| `01_data_structures_and_memory/01-7_principles.md` | Step 1〜3（予測 6 問。glibc の動的な mmap のしきい値を確認、最初の修正は RSS を下げなかった） |
-| `01_data_structures_and_memory/DESIGN.md`、`exercises/01-7-pool/` | Step 4〜5 Build（C のプールとアリーナ、ASan の毒） |
-| `01_data_structures_and_memory/01-7_walkthrough.md` | Build・Read（Go の malloc.go と大きさの区分）・Investigate（断片化で RSS が下がらない）・Step 8（Go のアリーナの提案） |
-| `01_data_structures_and_memory/experiments/01-7/` | 観測と Investigate のプログラム |
-| `01_data_structures_and_memory/RESULTS.md`、`KEY_POINTS.md` | 計測と要点。01-1 の未確認事項 2 件に追記 |
-
-01-1〜01-6 の記録は `01_data_structures_and_memory/README.md` の各節から辿れる。
+- 2026-12-18 に、42 のカリキュラムを参考にした `projects/` を追加した（`docs/42_MAPPING.md`、`projects/README.md`）。p01〜p08 は仕様・スターター・テストあり（`make validate` で確認済み）、p09〜p16 は仕様の概要のみ。`projects/` だけは解答を書かない（`AGENTS.md` §2）
+- push はエージェントがサンドボックスの外で実行する（毎回、承認の確認が出る）
 
 ## 次にやること
 
-1. 学習者の承認を待つ。承認されたらモジュール 02（OS: システムコール・プロセス・仮想メモリ・ファイル・namespace・cgroups、MIT 6.1810 の xv6 lab）を始める（`docs/CURRICULUM.md`）。最初にトピックの分け方と、xv6-labs の取得（`labs/` へ clone、`docs/adr/0001` の未確認事項）を確かめる
+1. 学習者の承認を待って 02-2（システムコール、syscall lab）を始める
+2. `projects/` は学習者が取り組む。p01 から。質問にはヒントの段階に従って答える
+3. p09〜p16 のテストとスターターは、前提のモジュールに着いたときに作る（`projects/README.md` の一覧）
 
 ## 未解決の疑問
 
