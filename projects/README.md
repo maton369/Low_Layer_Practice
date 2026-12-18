@@ -56,7 +56,7 @@ pNN-name/
 | [p07-pipex](p07-pipex/SUBJECT.md) | p01、p03、02-1 | 解答あり（入門: `docs/pipex_basics.md`） |
 | [p08-minitalk](p08-minitalk/SUBJECT.md) | p01、02 のシグナル | 解答あり（入門: `docs/signal_basics.md`） |
 | [p09-minishell](p09-minishell/SUBJECT.md) | p07、02 | 解答あり 23/23（入門: `docs/minishell_basics.md`） |
-| [p10-philosophers](p10-philosophers/SUBJECT.md) | 03 | 仕様の概要のみ |
+| [p10-philosophers](p10-philosophers/SUBJECT.md) | 03 | 解答あり 17/17（入門: `docs/philo_basics.md`） |
 | [p11-container](p11-container/SUBJECT.md) | 02（namespace・cgroups） | 解答あり 12/12（入門: `docs/container_basics.md`。lab-priv の root で） |
 | [p12-webserv](p12-webserv/SUBJECT.md) | 04 | 仕様の概要のみ |
 | [p13-packet_parser](p13-packet_parser/SUBJECT.md) | 04 | 仕様の概要のみ |

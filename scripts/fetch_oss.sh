@@ -13,7 +13,7 @@ get() {  # get <保存先> <URL>
 # musl はコンテナから musl.libc.org に接続できなかったので、ホストで取得して読むファイルだけを取り出した（2026-12-18）:
 #   curl -fsSL https://musl.libc.org/releases/musl-1.2.5.tar.gz -o musl-1.2.5.tar.gz
 #   SHA-256 a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4（公式の値・署名とは照合していない）
-for f in libio/iogetdelim.c elf/dl-load.c malloc/malloc.c; do
+for f in libio/iogetdelim.c elf/dl-load.c malloc/malloc.c nptl/pthread_mutex_lock.c nptl/lowlevellock.c sysdeps/nptl/lowlevellock.h; do  # 後の 3 つは p10
   get "$d/glibc-2.43/$f" "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=$f;hb=glibc-2.43"
 done
 for f in text-utils/hexdump-display.c text-utils/hexdump.c text-utils/hexdump-parse.c; do
