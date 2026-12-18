@@ -16,34 +16,34 @@
 
 #include "libft.h"
 
-// @brief 00 の前までの箱の数を返す。00 自身は数えない。
-//
-// 例: ft_strlen("hi!")
-//
-//   i         0     1     2     3
-//           +-----+-----+-----+-----+
-//   s       | 'h' | 'i' | '!' |  00 |
-//           +-----+-----+-----+-----+
-//                               ^ i = 3 で 00 を見つけて止まる → 3 を返す
 size_t ft_strlen(const char *s) {
+  // 00 の前までの箱の数を返す。00 自身は数えない。
+  //
+  // 例: ft_strlen("hi!")
+  //
+  //   i         0     1     2     3
+  //           +-----+-----+-----+-----+
+  //   s       | 'h' | 'i' | '!' |  00 |
+  //           +-----+-----+-----+-----+
+  //                               ^ i = 3 で 00 を見つけて止まる → 3 を返す
   size_t len = 0;
   while (s[len] != '\0') len++;
   return len;
 }
 
-// @brief src を dst に写す。dst の箱は size 個しかないとして、最大 size - 1 文字と 00 を書く。
-// 戻り値は常に strlen(src)。戻り値 >= size なら、切り詰められた（全部は入らなかった）と分かる。
-// size == 0 なら dst に何も書かない（00 を書く箱もない）。
-//
-// 例: ft_strlcpy(dst, "hello", 4)    dst の箱は 4 個
-//
-//   i         0     1     2     3
-//           +-----+-----+-----+-----+
-//   dst 後  | 'h' | 'e' | 'l' |  00 |
-//           +-----+-----+-----+-----+
-//            <- size - 1 = 3 -> ^ 最後の箱には必ず 00
-//   戻り値 5（"hello" の長さ）。5 >= 4 なので、"lo" が入らなかったと呼び出し側が判定できる
 size_t ft_strlcpy(char *dst, const char *src, size_t size) {
+  // src を dst に写す。dst の箱は size 個しかないとして、最大 size - 1 文字と 00 を書く。
+  // 戻り値は常に strlen(src)。戻り値 >= size なら、切り詰められた（全部は入らなかった）と分かる。
+  // size == 0 なら dst に何も書かない（00 を書く箱もない）。
+  //
+  // 例: ft_strlcpy(dst, "hello", 4)    dst の箱は 4 個
+  //
+  //   i         0     1     2     3
+  //           +-----+-----+-----+-----+
+  //   dst 後  | 'h' | 'e' | 'l' |  00 |
+  //           +-----+-----+-----+-----+
+  //            <- size - 1 = 3 -> ^ 最後の箱には必ず 00
+  //   戻り値 5（"hello" の長さ）。5 >= 4 なので、"lo" が入らなかったと呼び出し側が判定できる
   size_t src_len = ft_strlen(src);
   if (size > 0) {
     size_t copy_len = (src_len < size - 1) ? src_len : size - 1;  // 写す文字数（00 の箱を 1 つ残す）
@@ -53,23 +53,23 @@ size_t ft_strlcpy(char *dst, const char *src, size_t size) {
   return src_len;
 }
 
-// @brief dst の文字列の後ろに src をつなげる。dst の箱は全部で size 個（今ある文字も含む）。
-// 戻り値は「作ろうとした文字列の長さ」= 最初の dst の長さ + strlen(src)。>= size なら切り詰め。
-//
-// 例: ft_strlcat(dst, "cdefg", 6)    dst = "ab"
-//
-//   i         0     1     2     3     4     5
-//           +-----+-----+-----+-----+-----+-----+
-//   前      | 'a' | 'b' |  00 |  ?  |  ?  |  ?  |
-//           +-----+-----+-----+-----+-----+-----+
-//   後      | 'a' | 'b' | 'c' | 'd' | 'e' |  00 |
-//           +-----+-----+-----+-----+-----+-----+
-//                        <---- src の先頭 3 文字 ---> 全体で size - 1 = 5 文字まで
-//   戻り値 2 + 5 = 7。7 >= 6 なので "fg" が入らなかった
-//
-// size の箱の中に 00 がない（dst がすでに size 文字以上）ときは、dst を変えずに size + strlen(src) を返す。
-// そのため dst の長さは、size の範囲の中だけで数える（範囲の外を読まない）。
 size_t ft_strlcat(char *dst, const char *src, size_t size) {
+  // dst の文字列の後ろに src をつなげる。dst の箱は全部で size 個（今ある文字も含む）。
+  // 戻り値は「作ろうとした文字列の長さ」= 最初の dst の長さ + strlen(src)。>= size なら切り詰め。
+  //
+  // 例: ft_strlcat(dst, "cdefg", 6)    dst = "ab"
+  //
+  //   i         0     1     2     3     4     5
+  //           +-----+-----+-----+-----+-----+-----+
+  //   前      | 'a' | 'b' |  00 |  ?  |  ?  |  ?  |
+  //           +-----+-----+-----+-----+-----+-----+
+  //   後      | 'a' | 'b' | 'c' | 'd' | 'e' |  00 |
+  //           +-----+-----+-----+-----+-----+-----+
+  //                        <---- src の先頭 3 文字 ---> 全体で size - 1 = 5 文字まで
+  //   戻り値 2 + 5 = 7。7 >= 6 なので "fg" が入らなかった
+  //
+  // size の箱の中に 00 がない（dst がすでに size 文字以上）ときは、dst を変えずに size + strlen(src) を返す。
+  // そのため dst の長さは、size の範囲の中だけで数える（範囲の外を読まない）。
   size_t dst_len = 0;
   while (dst_len < size && dst[dst_len] != '\0') dst_len++;
   size_t src_len = ft_strlen(src);
@@ -83,17 +83,17 @@ size_t ft_strlcat(char *dst, const char *src, size_t size) {
   return dst_len + src_len;
 }
 
-// @brief s の中で、(char)c と等しい最初の箱の番地を返す。なければ NULL。
-// c == '\0' なら、終わりの 00 の箱の番地を返す（00 も文字列の一部として探す）。
-//
-// 例: ft_strchr("abca", 'a') → 番地 s + 0、ft_strchr("abca", '\0') → 番地 s + 4
-//
-//   i         0     1     2     3     4
-//           +-----+-----+-----+-----+-----+
-//   s       | 'a' | 'b' | 'c' | 'a' |  00 |
-//           +-----+-----+-----+-----+-----+
-//             ^ 'a'                   ^ '\0'
 char *ft_strchr(const char *s, int c) {
+  // s の中で、(char)c と等しい最初の箱の番地を返す。なければ NULL。
+  // c == '\0' なら、終わりの 00 の箱の番地を返す（00 も文字列の一部として探す）。
+  //
+  // 例: ft_strchr("abca", 'a') → 番地 s + 0、ft_strchr("abca", '\0') → 番地 s + 4
+  //
+  //   i         0     1     2     3     4
+  //           +-----+-----+-----+-----+-----+
+  //   s       | 'a' | 'b' | 'c' | 'a' |  00 |
+  //           +-----+-----+-----+-----+-----+
+  //             ^ 'a'                   ^ '\0'
   char target = (char)c;
   for (size_t i = 0;; i++) {
     if (s[i] == target) return (char *)(uintptr_t)(s + i);  // 標準の strchr と同じく const を外す
@@ -101,9 +101,9 @@ char *ft_strchr(const char *s, int c) {
   }
 }
 
-// @brief ft_strchr の最後に見つかる版。上の例で 'a' なら番地 s + 3 を返す。
-// 前から最後まで見て、見つかるたびに覚え直す（長さを先に数えて後ろから探す方法もある）。
 char *ft_strrchr(const char *s, int c) {
+  // ft_strchr の最後に見つかる版。上の例で 'a' なら番地 s + 3 を返す。
+  // 前から最後まで見て、見つかるたびに覚え直す（長さを先に数えて後ろから探す方法もある）。
   char target = (char)c;
   const char *last_found = NULL;
   for (size_t i = 0;; i++) {
@@ -112,15 +112,15 @@ char *ft_strrchr(const char *s, int c) {
   }
 }
 
-// @brief 先頭から最大 n 文字を unsigned char として比べる。違う箱か、どちらかの 00 で止まる。
-//
-// 例: ft_strncmp("abc", "abd", 3) → 'c' − 'd' = −1（負）、ft_strncmp("abc", "abd", 2) → 0
-//
-//   i         0     1     2
-//   a        'a'   'b'   'c'
-//   b        'a'   'b'   'd'
-//   比較      =     =     違う → 差を返す。n = 2 なら i = 2 は見ないので 0
 int ft_strncmp(const char *a, const char *b, size_t n) {
+  // 先頭から最大 n 文字を unsigned char として比べる。違う箱か、どちらかの 00 で止まる。
+  //
+  // 例: ft_strncmp("abc", "abd", 3) → 'c' − 'd' = −1（負）、ft_strncmp("abc", "abd", 2) → 0
+  //
+  //   i         0     1     2
+  //   a        'a'   'b'   'c'
+  //   b        'a'   'b'   'd'
+  //   比較      =     =     違う → 差を返す。n = 2 なら i = 2 は見ないので 0
   for (size_t i = 0; i < n; i++) {
     unsigned char a_byte = (unsigned char)a[i], b_byte = (unsigned char)b[i];
     if (a_byte != b_byte) return a_byte - b_byte;
@@ -129,21 +129,21 @@ int ft_strncmp(const char *a, const char *b, size_t n) {
   return 0;
 }
 
-// @brief hay の先頭 len 文字の中に needle が丸ごと入っている最初の位置を返す。needle が "" なら hay。
-//
-// 例: hay = "Foo Bar Baz"、needle = "Bar"
-//
-//   i         0   1   2   3   4   5   6   7   8   9   10
-//   hay       F   o   o   _   B   a   r   _   B   a   z     （_ は空白）
-//   len = 7   <---- 見てよい範囲 hay[0]〜hay[6] ---->       i = 4 から "Bar" が収まる → hay + 4
-//   len = 6   <---- hay[0]〜hay[5] ---->                    'r'（i = 6）が範囲外 → NULL
-//
-// 一致に失敗したら、次の開始位置（i + 1）からやり直す。
-//
-//   hay = "aaab"、needle = "aab"
-//   i = 0   a a a     3 文字目で失敗（'a' と 'b'）
-//   i = 1     a a b   一致 → hay + 1（失敗した位置 i = 2 へ飛ぶと見逃す）
 char *ft_strnstr(const char *hay, const char *needle, size_t len) {
+  // hay の先頭 len 文字の中に needle が丸ごと入っている最初の位置を返す。needle が "" なら hay。
+  //
+  // 例: hay = "Foo Bar Baz"、needle = "Bar"
+  //
+  //   i         0   1   2   3   4   5   6   7   8   9   10
+  //   hay       F   o   o   _   B   a   r   _   B   a   z     （_ は空白）
+  //   len = 7   <---- 見てよい範囲 hay[0]〜hay[6] ---->       i = 4 から "Bar" が収まる → hay + 4
+  //   len = 6   <---- hay[0]〜hay[5] ---->                    'r'（i = 6）が範囲外 → NULL
+  //
+  // 一致に失敗したら、次の開始位置（i + 1）からやり直す。
+  //
+  //   hay = "aaab"、needle = "aab"
+  //   i = 0   a a a     3 文字目で失敗（'a' と 'b'）
+  //   i = 1     a a b   一致 → hay + 1（失敗した位置 i = 2 へ飛ぶと見逃す）
   size_t needle_len = ft_strlen(needle);
   if (needle_len == 0) return (char *)(uintptr_t)hay;
   for (size_t i = 0; i < len && hay[i] != '\0'; i++) {  // i は needle を当てる開始位置
@@ -155,12 +155,12 @@ char *ft_strnstr(const char *hay, const char *needle, size_t len) {
   return NULL;
 }
 
-// @brief s を malloc した新しい箱の列に写して返す。箱は strlen(s) + 1 個（00 の分）。
-// 戻り値の持ち主は呼び出し側で、free する責任も呼び出し側に移る。malloc が失敗したら NULL。
-//
-//   s            番地 080   | 'h' | 'i' |  00 |
-//   戻り値        番地 2a0   | 'h' | 'i' |  00 |    ← malloc で新しく確保した、別の 3 個の箱
 char *ft_strdup(const char *s) {
+  // s を malloc した新しい箱の列に写して返す。箱は strlen(s) + 1 個（00 の分）。
+  // 戻り値の持ち主は呼び出し側で、free する責任も呼び出し側に移る。malloc が失敗したら NULL。
+  //
+  //   s            番地 080   | 'h' | 'i' |  00 |
+  //   戻り値        番地 2a0   | 'h' | 'i' |  00 |    ← malloc で新しく確保した、別の 3 個の箱
   size_t size = ft_strlen(s) + 1;  // 00 の箱を含めた箱の数
   char *copy = malloc(size);
   if (copy == NULL) return NULL;
