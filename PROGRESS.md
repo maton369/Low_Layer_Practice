@@ -32,7 +32,8 @@
    - p19-xv6_traps 完了（make grade 95/95。解答は labs/xv6-labs-2025 の traps ブランチ、ローカルのコミット ebd1b29）。Linux の arm64 で、ハンドラーの戻り先が vdso の sigtramp、rt_sigreturn が戻した x0 を返すこと、libc の中の戻り先に PAC の署名らしいビットが付くことを観測。
    - p20-xv6_cow 完了（make grade 130/130。解答は labs/xv6-labs-2025 の cow ブランチ、ローカルのコミット 743270d）。Linux で fork 0.99 ms（64 MB）、子の書き込みで 16384 回写す、親は pgreuse +16384 で写さず戻す、子は読むだけでもフォルト（fork が pte_mkold にする。AF をハードウェアが立てないと推測）を観測。
    - p21-xv6_fs 完了（解答は labs/xv6-labs-2025 の fs ブランチ、ローカルのコミット 8aacb02）。元の make grade は bigfile・usertests が制限時間切れで 41/100（失敗した項目はなし）、制限時間だけを延ばした写し grade-lab-fs-slow で 100/100（bigfile 293.6 秒、usertests 363.9 秒）。Linux で ext2 の IND・DIND、ext4 のエクステント、fast symlink、リンクの上限 40 段を観測。
-   - p22-xv6_mmap 完了（make grade 170/170。解答は labs/xv6-labs-2025 の mmap ブランチ、ローカルのコミット f090d05）。Linux で fault-around（256 ページで 16 回）、MAP_SHARED の書き込みが munmap 前に read で見える（ページキャッシュの共有）、MAP_PRIVATE は書くときに写すことを観測。次は p23-supervisor（02-8）
+   - p22-xv6_mmap 完了（make grade 170/170。解答は labs/xv6-labs-2025 の mmap ブランチ、ローカルのコミット f090d05）。Linux で fault-around（256 ページで 16 回）、MAP_SHARED の書き込みが munmap 前に read で見える（ページキャッシュの共有）、MAP_PRIVATE は書くときに写すことを観測。
+   - p23-supervisor を作った（独自の課題。仕様・テスト 13 項目・スターター・解答 5 ファイル・入門、すべて公開）。make test 13/13、validate OK、わざと誤りを入れた 6 版（tests/mutants.sh）はすべて失敗。テストの「孫に SIGTERM」が、孫のゾンビを kill -0 で生きていると誤判定して不安定だったのを直した。strace で self-pipe の動きと、rt_sigreturn が −EINTR を返すこと（p19）を観測。tini 0.19.0 の reap_zombies を読んだ。次は 02 の順番で p09-minishell（`projects/README.md`）
 4. 02-2 以降のモジュールも projects の課題（p17〜p47）として進める（2026-12-18 の学習者の指示）。順番は `projects/README.md` の「学習の順番」。p08 の次は p44、その次が p17（xv6 の syscall lab。解答は labs/ のみ）
 5. p09〜p16 のテストとスターターは、前提のモジュールに着いたときに作る（`projects/README.md` の一覧）
 
