@@ -55,7 +55,7 @@ pNN-name/
 | [p06-malloc](p06-malloc/SUBJECT.md) | p01、01-7、00-5 | 解答あり（入門: `docs/malloc_basics.md`、設計: `DESIGN.md`） |
 | [p07-pipex](p07-pipex/SUBJECT.md) | p01、p03、02-1 | 解答あり（入門: `docs/pipex_basics.md`） |
 | [p08-minitalk](p08-minitalk/SUBJECT.md) | p01、02 のシグナル | 解答あり（入門: `docs/signal_basics.md`） |
-| [p09-minishell](p09-minishell/SUBJECT.md) | p07、02 | 仕様の概要のみ |
+| [p09-minishell](p09-minishell/SUBJECT.md) | p07、02 | 解答あり 23/23（入門: `docs/minishell_basics.md`） |
 | [p10-philosophers](p10-philosophers/SUBJECT.md) | 03 | 仕様の概要のみ |
 | [p11-container](p11-container/SUBJECT.md) | 02（namespace・cgroups） | 仕様の概要のみ |
 | [p12-webserv](p12-webserv/SUBJECT.md) | 04 | 仕様の概要のみ |
