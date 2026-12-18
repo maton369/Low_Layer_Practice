@@ -28,7 +28,8 @@
    - p08-minitalk の解答を書いた（3 ファイル、10/10、validate OK）。応答なしでビットを失う観測、1 ビット 4.5 µs、kernel/signal.c の legacy_queue を読んだ。
    - p44-git_history を作った（dash の履歴で blame・log -L・log -S、このリポジトリの履歴、bisect run）。log -L の関数名の指定が dash では範囲を取り違える（2 対 33 コミット）と分かった。
    - p17-xv6_syscall 完了（make grade 45/45。解答は labs/xv6-labs-2025 の syscall ブランチ、ローカルのコミット 7491e28）。採点の sandbox_path は、中の sh の最初のプロンプトで止められ、exec.sh の中身まで進まないと分かった（notes-syscall.md）。
-   - p18-xv6_pgtbl 完了（make grade 41/41。解答は labs/xv6-labs-2025 の pgtbl ブランチ、ローカルのコミット c4b5fdc）。Linux で THP が `always` のとき、1000 ページの書き込みのフォルトが 489 回（= 1000 − 512 + 1）になると観測。次は p19-xv6_traps（02-4）
+   - p18-xv6_pgtbl 完了（make grade 41/41。解答は labs/xv6-labs-2025 の pgtbl ブランチ、ローカルのコミット c4b5fdc）。Linux で THP が `always` のとき、1000 ページの書き込みのフォルトが 489 回（= 1000 − 512 + 1）になると観測。
+   - p19-xv6_traps 完了（make grade 95/95。解答は labs/xv6-labs-2025 の traps ブランチ、ローカルのコミット ebd1b29）。Linux の arm64 で、ハンドラーの戻り先が vdso の sigtramp、rt_sigreturn が戻した x0 を返すこと、libc の中の戻り先に PAC の署名らしいビットが付くことを観測。次は p20-xv6_cow（02-5）
 4. 02-2 以降のモジュールも projects の課題（p17〜p47）として進める（2026-12-18 の学習者の指示）。順番は `projects/README.md` の「学習の順番」。p08 の次は p44、その次が p17（xv6 の syscall lab。解答は labs/ のみ）
 5. p09〜p16 のテストとスターターは、前提のモジュールに着いたときに作る（`projects/README.md` の一覧）
 

@@ -65,7 +65,7 @@ pNN-name/
 | [p16-ping](p16-ping/SUBJECT.md) | 04 | 仕様の概要のみ |
 | [p17-xv6_syscall](p17-xv6_syscall/SUBJECT.md) | 02-2（p03 の後） | 完了 45/45（入門: `docs/syscall_basics.md`。解答は labs/ のみ） |
 | [p18-xv6_pgtbl](p18-xv6_pgtbl/SUBJECT.md) | 02-3（p17 の後） | 完了 41/41（入門: `docs/pgtbl_basics.md`。解答は labs/ のみ） |
-| [p19-xv6_traps](p19-xv6_traps/SUBJECT.md) | 02-4（p18 の後） | 概要のみ。解答: 非公開 |
+| [p19-xv6_traps](p19-xv6_traps/SUBJECT.md) | 02-4（p18 の後） | 完了 95/95（入門: `docs/traps_basics.md`。解答は labs/ のみ） |
 | [p20-xv6_cow](p20-xv6_cow/SUBJECT.md) | 02-5（p19 の後） | 概要のみ。解答: 非公開 |
 | [p21-xv6_fs](p21-xv6_fs/SUBJECT.md) | 02-6（p20 の後） | 概要のみ。解答: 非公開 |
 | [p22-xv6_mmap](p22-xv6_mmap/SUBJECT.md) | 02-7（p21 の後） | 概要のみ。解答: 非公開 |

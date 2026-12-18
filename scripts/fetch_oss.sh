@@ -27,4 +27,5 @@ get "$d/linux-7.0/kernel/signal.c" "https://git.kernel.org/pub/scm/linux/kernel/
 # dash のリポジトリ全体（p44 の履歴の調査。約 1.2 MB）
 [ -d "$d/dash.git" ] || git clone -q https://git.kernel.org/pub/scm/utils/dash/dash.git "$d/dash.git"
 get "$d/linux-7.0/fs/proc/task_mmu.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/fs/proc/task_mmu.c?h=v7.0"  # p18 の pagemap
+get "$d/linux-7.0/arch/arm64/kernel/signal.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/arch/arm64/kernel/signal.c?h=v7.0"  # p19 のシグナルのフレーム
 get "$d/linux-7.0/arch/arm64/kernel/syscall.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/arch/arm64/kernel/syscall.c?h=v7.0"
