@@ -31,6 +31,7 @@ get "$d/linux-7.0/arch/arm64/kernel/signal.c" "https://git.kernel.org/pub/scm/li
 get "$d/linux-7.0/mm/memory.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/mm/memory.c?h=v7.0"  # p20 の COW
 get "$d/linux-7.0/fs/namei.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/fs/namei.c?h=v7.0"  # p21 のリンクの段数
 get "$d/runc-1.2.0/rootfs_linux.go" "https://raw.githubusercontent.com/opencontainers/runc/v1.2.0/libcontainer/rootfs_linux.go"  # p11（SHA-256 29bda7def737b0cc…。照合はしていない）
+get "$d/libuv-1.48.0/threadpool.c" "https://raw.githubusercontent.com/libuv/libuv/v1.48.0/src/threadpool.c"  # p25（SHA-256 29e60a2409e78b8d…。照合はしていない）
 get "$d/tini-0.19.0/tini.c" "https://raw.githubusercontent.com/krallin/tini/v0.19.0/src/tini.c"  # p23（SHA-256 48b98296…bf11f。照合はしていない）
 get "$d/linux-7.0/arch/arm64/kernel/ptrace.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/arch/arm64/kernel/ptrace.c?h=v7.0"  # p15 の x7
 get "$d/linux-7.0/mm/page_alloc.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/mm/page_alloc.c?h=v7.0"  # p24 の pageset
