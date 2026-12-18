@@ -87,11 +87,26 @@ void *ft_memset(void *s, int c, size_t n) {
   //   ft_memset(buf, 0x141, 3) は 'A' で埋める。
   unsigned char *bytes = s;
   unsigned char fill_byte = (unsigned char)c;
+
+  // 以下の行ごとの例: memset(buf, 'A', 3)、bytes = 080、fill_byte = 0x41
+
+  // i = 0 から n − 1 まで、bytes[i]（番地 080 + i の箱）に fill_byte を書く。
+  //   i = 0   080 の箱 'h' → 'A'
+  //   i = 1   081 の箱 'e' → 'A'
+  //   i = 2   082 の箱 'l' → 'A'
+  //   i = 3   3 < 3 でない → 止まる（083 には書かない）
   for (size_t i = 0; i < n; i++) bytes[i] = fill_byte;
+
+  // 受け取った番地 s（080）をそのまま返す（標準の memset と同じ契約。呼び出しをつなげて書けるように）。
   return s;
 }
 
-void ft_bzero(void *s, size_t n) { ft_memset(s, 0, n); }
+void ft_bzero(void *s, size_t n) {
+  // s から n バイトを 0 にする。0 で埋める memset と同じなので、ft_memset を呼ぶ。
+  //   前   | 'h' | 'e' | 'l' |       ft_bzero(buf, 3)
+  //   後   |  00 |  00 |  00 |
+  ft_memset(s, 0, n);
+}
 
 void *ft_memcpy(void *dst, const void *src, size_t n) {
   // src から dst へ n バイトを前から順に写す。重なりは考えない（重なるなら memmove を使う）。
@@ -114,7 +129,19 @@ void *ft_memcpy(void *dst, const void *src, size_t n) {
   // const は「この番地を通しては書かない」という約束。読むだけの src に付ける。
   unsigned char *dst_bytes = dst;
   const unsigned char *src_bytes = src;
+
+  // 以下の行ごとの例: memcpy(dst, src, 4)、src = 0a0 の "wxyz"、dst = 080 の "hello"
+
+  // i = 0 から n − 1 まで、src の箱を 1 つ読んで、dst の同じ番号の箱に書く。
+  //   i = 0   0a0 の 'w' を読む → 080 に書く
+  //   i = 1   0a1 の 'x' を読む → 081 に書く
+  //   i = 2   0a2 の 'y' を読む → 082 に書く
+  //   i = 3   0a3 の 'z' を読む → 083 に書く
+  //   i = 4   止まる（084 の 'o' はそのまま）
+  // n == 0 なら 1 回も回らないので、src・dst が NULL でも箱を読み書きしない。
   for (size_t i = 0; i < n; i++) dst_bytes[i] = src_bytes[i];
+
+  // dst の番地（080）を返す。
   return dst;
 }
 
@@ -155,15 +182,37 @@ void *ft_memmove(void *dst, const void *src, size_t n) {
   //
   // dst が src より後ろで重なる（src < dst < src + n）→ 後ろから。それ以外 → 前から
   // （dst が前にあるときは、前から写せば、書く箱をまだ読まない）。
+  // 以下の行ごとの例: memmove(buf + 2, buf, 4)、src = 080、dst = 082、n = 4
+
+  // 2 つの番地を、1 バイトずつの箱の列として見る（ft_memset の 1 行目と同じ）。
   unsigned char *dst_bytes = dst;
   const unsigned char *src_bytes = src;
-  uintptr_t dst_addr = (uintptr_t)dst, src_addr = (uintptr_t)src;  // 番地を整数として比べるため
+
+  // 番地を整数（uintptr_t: 番地を入れられる大きさの符号なし整数）に変換する。
+  // 別々の配列を指すかもしれない 2 つのポインタを < で比べるのは C では未定義動作なので、整数どうしで比べる。
+  //   dst_addr = 0x...082、src_addr = 0x...080
+  uintptr_t dst_addr = (uintptr_t)dst, src_addr = (uintptr_t)src;
+
+  // 同じ場所へのコピーか、0 バイトなら、何もしなくてよい。
   if (dst_addr == src_addr || n == 0) return dst;
+
+  // dst が src より後ろにあり、かつ src の範囲（080〜083）の中から始まるか。
+  //   082 > 080 かつ 082 < 080 + 4 = 084 → 真（後ろで重なる）→ 後ろから写す
   if (dst_addr > src_addr && dst_addr < src_addr + n) {
-    for (size_t i = n; i > 0; i--) dst_bytes[i - 1] = src_bytes[i - 1];  // size_t は負にならないので i − 1 で添字を作る
+    // i = n から 1 まで数え、i − 1 番目の箱を写す。i >= 0 で止めないのは、size_t の i は 0 から 1 を引くと
+    // いちばん大きい値に回り込み、i >= 0 が常に真になるため（str.c の size_t の説明）。
+    //   i = 4   src[3]（083 の 'd'）→ dst[3]（085）
+    //   i = 3   src[2]（082 の 'c'）→ dst[2]（084）
+    //   i = 2   src[1]（081 の 'b'）→ dst[1]（083）   083 の 'd' は i = 4 で読み終えている
+    //   i = 1   src[0]（080 の 'a'）→ dst[0]（082）   082 の 'c' は i = 3 で読み終えている
+    //   i = 0   止まる → 080〜085 は a b a b c d
+    for (size_t i = n; i > 0; i--) dst_bytes[i - 1] = src_bytes[i - 1];
   } else {
+    // 重ならないか、dst が前にある。前から写しても、まだ読んでいない src の箱を先に書き換えることはない。
+    //   例 memmove(buf, buf + 2, 4)（dst = 080、src = 082）: 080 に 082 を写す時点で、082 はまだ読む前の値
     for (size_t i = 0; i < n; i++) dst_bytes[i] = src_bytes[i];
   }
+
   return dst;
 }
 
@@ -184,8 +233,19 @@ void *ft_memchr(const void *s, int c, size_t n) {
   // 変換しないと、c = -1 のとき、0xff の箱（値 255）と -1 は等しくならず、見つからない。
   const unsigned char *bytes = s;
   unsigned char target_byte = (unsigned char)c;
+
+  // 以下の行ごとの例: memchr(buf, 'l', 5)、bytes = 080、target_byte = 0x6c（'l'）
+
+  // i = 0 から n − 1 まで、箱の中身と target_byte を比べる。
+  //   i = 0   080 の 'h'   違う
+  //   i = 1   081 の 'e'   違う
+  //   i = 2   082 の 'l'   同じ → 番地 080 + 2 = 082 を返す
   for (size_t i = 0; i < n; i++)
-    if (bytes[i] == target_byte) return (void *)(uintptr_t)(bytes + i);  // 標準の memchr と同じく const を外す（uintptr_t を経由して警告を避ける）
+    // 見つかった箱の番地（bytes + i）を返す。s は const（書かない約束）だが、戻り値の型は void * なので
+    // const を外す（標準の memchr と同じ契約。uintptr_t を経由して、const を外す警告を避ける）。
+    if (bytes[i] == target_byte) return (void *)(uintptr_t)(bytes + i);
+
+  // n バイトの中になかった（'z' を探したとき）。
   return NULL;
 }
 
@@ -201,8 +261,18 @@ int ft_memcmp(const void *a, const void *b, size_t n) {
   //
   // 符号付きの char で読むと 0x80 は −128 になり、−128 − 127 = −255（負: 大小が逆）。
   // 差は int に格上げしてから引くので、0x00 と 0xff の比較は −255 になる（unsigned char どうしの引き算でも負になれる）。
+  // 以下の行ごとの例: a = {0x61, 0x80}、b = {0x61, 0x7f}、n = 2
+
+  // 2 つの番地を、1 バイトずつ 0〜255 として読む箱の列として見る。
   const unsigned char *a_bytes = a, *b_bytes = b;
+
+  // 同じ番号の箱どうしを比べ、最初に違ったところで差を返す。
+  //   i = 0   0x61 と 0x61   同じ → 次へ
+  //   i = 1   0x80 と 0x7f   違う → 128 − 127 = 1 を返す（正: a のほうが大きい）
   for (size_t i = 0; i < n; i++)
+    // int にしてから引く。unsigned char のままでも計算は int に格上げされるが、書いて分かるようにしている。
     if (a_bytes[i] != b_bytes[i]) return (int)a_bytes[i] - (int)b_bytes[i];
+
+  // n バイトすべて同じ。
   return 0;
 }

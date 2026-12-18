@@ -8,7 +8,7 @@
 //
 // 引数の c は int で、unsigned char の値（0〜255）か EOF（-1）が来る。
 // 「C」ロケールだけを扱うので、判定は ASCII の表の範囲の比較だけで決まる。
-// 文字は箱の中の数にすぎない。'A' と書いても、箱に入るのは 0x41（65）という数。
+// 文字は箱の中の数にすぎない。'A' と書いても、箱に入るのは 0x41（65）という数（docs/memory_basics.md の 1.5 節）。
 //
 //   10 進      16 進     文字           isprint  isdigit  isalpha  isascii
 //   -1         EOF       （ファイル末尾） x        x        x        x
@@ -25,17 +25,37 @@
 //   128〜255   80〜ff    ASCII の外       x        x        x        x
 //
 // 標準の is* は「真なら 0 以外」を返す（1 とは限らない）。ここでは 1 を返す。
+// C の比較（>=、&& など）の結果は、真なら int の 1、偽なら 0。それをそのまま返している。
 #include "libft.h"
 
-int ft_isalpha(int c) { return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'); }
+int ft_isalpha(int c) {
+  // 'A'〜'Z' か 'a'〜'z' の範囲にあれば 1。
+  //   c = 'q'（113）   'A'(65) <= 113 <= 'Z'(90) は偽、'a'(97) <= 113 <= 'z'(122) は真 → 1
+  //   c = '['（91）    90 と 97 の間にある（大文字と小文字の間の記号）→ 0
+  return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+}
 
-int ft_isdigit(int c) { return c >= '0' && c <= '9'; }
+int ft_isdigit(int c) {
+  // '0'（48）〜'9'（57）の範囲にあれば 1。数の 0〜9 ではなく、文字の '0'〜'9' の番号で比べる。
+  //   c = '7'（55） → 1、c = 7（制御文字） → 0
+  return c >= '0' && c <= '9';
+}
 
-int ft_isalnum(int c) { return ft_isalpha(c) || ft_isdigit(c); }
+int ft_isalnum(int c) {
+  // 英字か数字なら 1。上の 2 つを組み合わせる。|| は左が真なら右を調べない。
+  //   c = '5'   ft_isalpha は 0 → ft_isdigit は 1 → 1
+  return ft_isalpha(c) || ft_isdigit(c);
+}
 
-int ft_isascii(int c) { return c >= 0 && c <= 127; }
+int ft_isascii(int c) {
+  // ASCII の範囲（0〜127）なら 1。EOF（-1）と 128〜255 は 0。
+  return c >= 0 && c <= 127;
+}
 
-int ft_isprint(int c) { return c >= 32 && c <= 126; }
+int ft_isprint(int c) {
+  // 表示できる文字（空白 32 〜 '~' 126）なら 1。制御文字（0〜31、127）は 0。
+  return c >= 32 && c <= 126;
+}
 
 int ft_toupper(int c) {
   // 大文字と小文字は、ちょうど 32（0x20）離れている。2 進数で見ると、ビット 5 だけが違う。
@@ -45,10 +65,15 @@ int ft_toupper(int c) {
   //                  ^ ビット 5（0x20）
   //
   // 'a'〜'z' のときだけ 32 を引く。それ以外（数字・記号・EOF・128 以上）はそのまま返す。
+  //
+  // 条件 ? 真のときの値 : 偽のときの値（三項演算子）。'a' - 'A' = 97 - 65 = 32。
+  //   c = 'q'（113）   小文字 → 113 - 32 = 81 = 'Q'
+  //   c = '5'（53）    小文字でない → 53 のまま
   return (c >= 'a' && c <= 'z') ? c - ('a' - 'A') : c;
 }
 
 int ft_tolower(int c) {
   // ft_toupper の逆。'A'〜'Z' のときだけ 32 を足す。
+  //   c = 'Q'（81）   大文字 → 81 + 32 = 113 = 'q'
   return (c >= 'A' && c <= 'Z') ? c + ('a' - 'A') : c;
 }
