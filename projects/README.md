@@ -89,6 +89,11 @@ pNN-name/
 | [p40-fuzzing](p40-fuzzing/SUBJECT.md) | 09（p13 の後） | 概要のみ。解答: 公開 |
 | [p41-oss_change](p41-oss_change/SUBJECT.md) | 10（p39 の後） | 概要のみ。解答: 公開 |
 | [p42-bytecode_vm](p42-bytecode_vm/SUBJECT.md) | 06（任意）（p09 の後） | 概要のみ。解答: 公開 |
+| [p43-debug_tools](p43-debug_tools/SUBJECT.md) | 横断（00〜02）（p04 の後） | 概要のみ。解答・実演: 公開 |
+| [p44-git_history](p44-git_history/SUBJECT.md) | 10（早期にも）（p08 の後） | 概要のみ。解答・実演: 公開 |
+| [p45-build_link](p45-build_link/SUBJECT.md) | 横断（00-5 の再訪）（p43 の後） | 概要のみ。解答・実演: 公開 |
+| [p46-db_ops](p46-db_ops/SUBJECT.md) | 05（p32 の後） | 概要のみ。解答・実演: 公開 |
+| [p47-k8s_basics](p47-k8s_basics/SUBJECT.md) | 08（中優先・任意）（p11、p38 の後） | 概要のみ。解答・実演: 公開 |
 
 ## 元のカリキュラムとの接続（2026-12-18 の学習者の指示）
 
@@ -102,15 +107,48 @@ pNN-name/
 番号の順ではなく、前提の順に進める（`docs/CURRICULUM.md` §2 の順序に合わせた）。
 
 ```
-  00・01 の範囲   p01 → p02 → p03 → p04 → p05 → p06 → p07 → p08
+  00・01 の範囲   p01 → p02 → p03 → p04 → p43 → p45 → p05 → p06 → p07 → p08 → p44
   02 OS           p17 → p18 → p19 → p20 → p21 → p22 → p23 → p09 → p15 → p11
   03 並行処理     p10 → p24 → p25 → p26 → p27
   C++             p28
   04 ネットワーク p29 → p12 → p13 → p16
-  05 ストレージ   p30 → p31 → p32 → p33
+  05 ストレージ   p30 → p31 → p32 → p46 → p33
   07 分散         p34 → p35 → p36 → p37
-  08 性能・障害   p38 → p39
+  08 性能・障害   p38 → p39 → p47（任意）
   09 安全性       p40
   10 OSS          p41
   任意            p14（00-2 の後）、p42（06）
 ```
+
+## 各課題に共通して足すもの（2026-12-18、外部の評価を受けて）
+
+GPT による評価（`docs/prompts/curriculum_review.md` で依頼。採否は `docs/adr/0002-curriculum-review.md`）のうち、エージェントの側で進められるものを、各課題の標準の構成に加える。学習者が自分で手を動かす部分（AI を使わない修正・予測の練習など）は、学習者の指示で今は行わない。
+
+| 加えるもの | 内容 | 置き場所 |
+|---|---|---|
+| 記述の種類 | 説明の各記述に【仕様】【環境】【観測】【簡略化】を付ける | 前提の資料（`AGENTS.md` §5） |
+| 観測の実演 | 解答を gdb・strace・ASan・perf などで動かし、その出力の読み方を示す | 前提の資料の「観測」の節 |
+| 実物を読む | 同じ機能を実際の OSS がどう実装しているかを、入口から目的の処理まで辿って解説する | 前提の資料の「実物を読む」の節 |
+| 再訪 | 前の課題の処理を、後の課題で下の層（命令・ページテーブル・キャッシュ・システムコール）から見直す | 後の課題の前提の資料 |
+
+「実物を読む」の題材（予定。辿る範囲は 1 つの機能の入口から目的の処理まで）:
+
+| 課題 | 読む実装 |
+|---|---|
+| p01-libft | musl libc の文字列・メモリの関数（`src/string/`） |
+| p02-ft_printf | glibc か musl の printf の書式処理 |
+| p03-get_next_line | glibc の getline（`libio/iogetdelim.c`） |
+| p04-hexdump | util-linux の hexdump |
+| p06-malloc | glibc の malloc と、TCMalloc か mimalloc |
+| p07-pipex・p09-minishell | dash の pipe とリダイレクト |
+| p25-thread_pool・p27-go_workers | Go のランタイム（`runtime/proc.go`） |
+| p29-cs144 | Linux の TCP（`net/ipv4/tcp_input.c`）を tcpdump と合わせて |
+| p30〜p32 | bbolt か SQLite |
+| p36-raft | etcd の raft |
+
+課題の重点（費用に対する効果から、短くしてよいもの）:
+
+- p05-push_swap: 計算量とデータ構造（スタック・ソート）の理解までにする。操作の回数を極限まで減らす工夫は追わない（テストの上限は今のまま）
+- p08-minitalk: シグナルと IPC の理解までにする
+- p02-ft_printf: 発展のフラグは済んでいるが、これ以上の書式（浮動小数点など）は足さない
+- p09-minishell: プロセスの管理を優先し、構文解析は簡略にする
