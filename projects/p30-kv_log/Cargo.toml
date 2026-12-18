@@ -1,0 +1,12 @@
+# p30-kv_log。標準ライブラリだけを使う（依存なし。AGENTS.md §4: 原理を学ぶ自作演習）
+[package]
+name = "kvlog"
+version = "0.1.0"
+edition = "2024"
+
+[lints.clippy]
+# ファイルの中身（壊れているかもしれない）を、添字で読まない
+indexing_slicing = "deny"
+
+[profile.release]
+overflow-checks = true

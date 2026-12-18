@@ -54,3 +54,7 @@ done
 for f in ping/ping.c ping/ping_common.c ping/ping.h; do
   get "$d/iputils-20250605/$f" "https://raw.githubusercontent.com/iputils/iputils/20250605/$f"
 done
+# LevelDB 1.23（p30 のログの形と復旧）
+for f in db/log_reader.cc db/log_writer.cc db/log_format.h doc/log_format.md; do
+  get "$d/leveldb-1.23/$f" "https://raw.githubusercontent.com/google/leveldb/1.23/$f"
+done

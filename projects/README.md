@@ -76,7 +76,7 @@ pNN-name/
 | [p27-go_workers](p27-go_workers/SUBJECT.md) | 03（p25 の後） | 解答あり（入門: `docs/workers_basics.md`） |
 | [p28-cpp_containers](p28-cpp_containers/SUBJECT.md) | cpp_bridge（p01 の後） | 解答あり 31/31（入門: `docs/cpp_basics.md`） |
 | [p29-cs144](p29-cs144/SUBJECT.md) | 04（p28、p26 の後） | 完了 checkpoint 0〜3・5・6（入門: `docs/tcp_basics.md`。解答は labs/ のみ） |
-| [p30-kv_log](p30-kv_log/SUBJECT.md) | 05（p03 の後） | 概要のみ。解答: 公開 |
+| [p30-kv_log](p30-kv_log/SUBJECT.md) | 05（p03 の後） | 解答あり（入門: `docs/kv_basics.md`） |
 | [p31-btree](p31-btree/SUBJECT.md) | 05（p30 の後） | 概要のみ。解答: 公開 |
 | [p32-mvcc](p32-mvcc/SUBJECT.md) | 05（p31 の後） | 概要のみ。解答: 公開 |
 | [p33-bustub](p33-bustub/SUBJECT.md) | 05（p28、p32 の後） | 概要のみ。解答: 非公開（P1・P2 はエージェント不可） |
@@ -146,7 +146,8 @@ GPT による評価（`docs/prompts/curriculum_review.md` で依頼。採否は 
 | p12-webserv | nginx の要求の解析（`ngx_http_parse.c`・`ngx_http_request.c`） |
 | p13-packet_parser | tcpdump の `print-tcp.c`（相対の番号・切り詰め）と `print-domain.c`（名前の圧縮） |
 | p16-ping | iputils の `ping_common.c`（統計・終わり方）と `ping.c`（誤りの列） |
-| p30〜p32 | bbolt か SQLite |
+| p30-kv_log | LevelDB の `log_reader.cc`（切れたレコードと CRC の扱い） |
+| p31〜p32 | bbolt か SQLite |
 | p36-raft | etcd の raft |
 
 課題の重点（費用に対する効果から、短くしてよいもの）:
