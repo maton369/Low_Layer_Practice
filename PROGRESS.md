@@ -7,15 +7,21 @@
 - モジュール 02（OS）: トピックを 9 つに分けた（`02_operating_systems/README.md`）。02-1 Unix のプロセスとファイル（xv6 util lab、131/131）の Step 1〜8 を終えた
 - 6.1810 の lab の解答は `labs/xv6-labs-2025` にだけ置く（公開しない）。課題の Makefile に `-march=rv64gc` を足す修正が必要（README に記載）
 - 進め方: 予測・実装・調査はエージェントが実演する。00-3 以降は理解度確認を行わず、学習者が読んで質問する（`AGENTS.md` §2）
-- 2026-12-18 に、42 のカリキュラムを参考にした `projects/` を追加した（`docs/42_MAPPING.md`、`projects/README.md`）。p01〜p08 は仕様・スターター・テストあり（`make validate` で確認済み）、p09〜p16 は仕様の概要のみ。`projects/` だけは解答を書かない（`AGENTS.md` §2）
+- 2026-12-18 に、42 のカリキュラムを参考にした `projects/` を追加した（`docs/42_MAPPING.md`、`projects/README.md`）。p01〜p08 は仕様・スターター・テストあり（`make validate` で確認済み）、p09〜p16 は仕様の概要のみ。同日の学習者の指示で、`projects/` もエージェントが解答を書き、学習者が読む形に変えた（`AGENTS.md` §2）。p01-libft の `src/mem.c` を試しに書き、図の形式を確認中
 - push はエージェントがサンドボックスの外で実行する（毎回、承認の確認が出る）
 
 ## 次にやること
 
-1. **学習者は `projects/` を先に進める（2026-12-18 の学習者の決定）**。p01-libft から順に。エージェントは解答を書かず、質問にはヒントの段階に従って答え、実装のレビューとテストの実行を手伝う
+1. **学習者は `projects/` を先に進める（2026-12-18 の学習者の決定）**。p01-libft から順に、エージェントが解答を書き、学習者が読む
+   - 図: 解答のコメントに Mermaid を `// mermaid` 〜 `// end-mermaid` で書き、`make diagrams` で `docs/diagrams.md` にまとめ、VS Code の Markdown プレビューで見る（学習者の選択）。VS Code 拡張 Mermaid Islands は使わない（下の 2026-12-18 の件）
+   - 学習者はメモリと番地のイメージがない。次の作業は、番地付きのバイトの列で示す入門の資料（`projects/p01-libft/docs/memory_basics.md`）と、`mem.c` の各関数の実行前後のバイトの図
 2. 現在の前提で取り組めるのは p01〜p07（p08 は 02-8 のシグナルの前でも、SUBJECT.md の参考資料を読めば可）
 3. `projects/` の区切りがついたら、02-2（システムコール、syscall lab）に戻る
 4. p09〜p16 のテストとスターターは、前提のモジュールに着いたときに作る（`projects/README.md` の一覧）
+
+## 記録
+
+- 2026-12-18: プロセス数が上限（約 2600）に達し、PC が操作できないほど重くなった。主因は VS Code 拡張 Mermaid Islands 0.2.1 が描画のたびに起動した headless Chrome が終了せず残ったこと。報告: https://github.com/primenumber/vscode-mermaid-islands/issues/8 。対策は `AGENTS.md` §7。安全面の懸念（コメントの中身を `--no-sandbox` の Chrome の JavaScript に、ほぼエスケープなしで埋め込む）は未報告。報告するなら公開の Issue ではなく非公開の経路で
 
 ## 未解決の疑問
 
