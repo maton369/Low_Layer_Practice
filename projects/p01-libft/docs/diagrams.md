@@ -5,18 +5,18 @@
 ## 目次
 
 - [mem.c](#memc)
-  - [ft_memset (L13)](#ft_memset-l13)
-  - [ft_memcpy (L33)](#ft_memcpy-l33)
-  - [ft_memmove (L58)](#ft_memmove-l58)
-  - [ft_memmove (L70)](#ft_memmove-l70)
-  - [ft_memchr (L93)](#ft_memchr-l93)
-  - [ft_memcmp (L113)](#ft_memcmp-l113)
+  - [ft_memset (L17)](#ft_memset-l17)
+  - [ft_memcpy (L36)](#ft_memcpy-l36)
+  - [ft_memmove (L60)](#ft_memmove-l60)
+  - [ft_memmove (L73)](#ft_memmove-l73)
+  - [ft_memchr (L95)](#ft_memchr-l95)
+  - [ft_memcmp (L114)](#ft_memcmp-l114)
 
 ## mem.c
 
-### ft_memset (L13)
+### ft_memset (L17)
 
-[mem.c#L13](../src/mem.c#L13)
+[mem.c#L17](../src/mem.c#L17)
 
 s から n バイトを、c を unsigned char に変換した値で埋めて s を返す。
 
@@ -28,9 +28,9 @@ flowchart LR
   C -->|no| E[return s]
 ```
 
-### ft_memcpy (L33)
+### ft_memcpy (L36)
 
-[mem.c#L33](../src/mem.c#L33)
+[mem.c#L36](../src/mem.c#L36)
 
 src から dst へ n バイトを前から順に写す。重なりは考えない（呼び出し側の誤り）。 n == 0 ならポインタを読まない（テストは NULL, NULL, 0 を渡す）。
 
@@ -47,9 +47,9 @@ flowchart LR
   sn -->|n 回目| dn
 ```
 
-### ft_memmove (L58)
+### ft_memmove (L60)
 
-[mem.c#L58](../src/mem.c#L58)
+[mem.c#L60](../src/mem.c#L60)
 
 重なってもよいコピー。dst が src より後ろで重なるときだけ、後ろから写す。 前から写すと、まだ読んでいない src の後半を先に上書きしてしまう。 位置の比較は uintptr_t で行う: 別々のオブジェクトを指すポインタどうしを < で比べるのは C では未定義動作なので、整数に変換して比べる（変換の結果は処理系定義だが、glibc・この環境では単純なアドレス）。
 
@@ -64,9 +64,9 @@ flowchart TD
   E --> R
 ```
 
-### ft_memmove (L70)
+### ft_memmove (L73)
 
-[mem.c#L70](../src/mem.c#L70)
+[mem.c#L73](../src/mem.c#L73)
 
 重なってもよいコピー。dst が src より後ろで重なるときだけ、後ろから写す。 前から写すと、まだ読んでいない src の後半を先に上書きしてしまう。 位置の比較は uintptr_t で行う: 別々のオブジェクトを指すポインタどうしを < で比べるのは C では未定義動作なので、整数に変換して比べる（変換の結果は処理系定義だが、glibc・この環境では単純なアドレス）。
 
@@ -78,9 +78,9 @@ flowchart LR
   note["前から写すと d[0]（= s[2]）を先に上書きし、<br/>3 回目に読む s[2] が壊れている → 後ろから写す"]
 ```
 
-### ft_memchr (L93)
+### ft_memchr (L95)
 
-[mem.c#L93](../src/mem.c#L93)
+[mem.c#L95](../src/mem.c#L95)
 
 s の先頭 n バイトから、(unsigned char)c と等しい最初のバイトを探す。なければ NULL。
 
@@ -93,9 +93,9 @@ flowchart TD
   C -->|no| D[i++] --> B
 ```
 
-### ft_memcmp (L113)
+### ft_memcmp (L114)
 
-[mem.c#L113](../src/mem.c#L113)
+[mem.c#L114](../src/mem.c#L114)
 
 先頭 n バイトを unsigned char として比べ、最初に違うバイトの差を返す。全部同じなら 0。 差は int に格上げしてから引くので、0x00 と 0xFF の比較は −255（負）になる。
 

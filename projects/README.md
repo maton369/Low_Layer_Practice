@@ -5,7 +5,7 @@
 ## 進め方
 
 - **解答はエージェントが書き、学習者が読んで学ぶ**（2026-12-18 の学習者の指示。最初の「解答は書かない」から変更。`AGENTS.md` §2）。
-- 解答の C ファイルには、各関数の処理の流れを Mermaid の図でコメントに書く（` ```mermaid ` か `@mermaid 〜 @endmermaid`）。`make diagrams` で `tools/c2mermaid/c2mermaid.py` を動かし、`docs/diagrams.md` にまとめる。
+- 解答の C ファイルには、各関数の処理の流れを Mermaid の図で行コメントに書く。書き方は VS Code 拡張 [Mermaid Islands](https://marketplace.visualstudio.com/items?itemName=primenumber.mermaid-islands) の `// mermaid` 〜 `// end-mermaid` で、拡張を入れるとエディタ上でコメントの上に図が表示される（C では `//` だけが対象。`/* */` の中は描画されない）。`make diagrams` で同じ図を `docs/diagrams.md` にもまとめる（GitHub で表示できる）。
 - 試行中: 1 ファイルずつ書いて学習者が確認する。最初の 1 ファイルは `p01-libft/src/mem.c`。
 - 読み終えたら、`SUBJECT.md` の「説明できるか」の問いと「発展」の計測・比較に取り組む。`HINTS.md` は、自分で考えてから解答を読むときの手がかりとして残す。
 

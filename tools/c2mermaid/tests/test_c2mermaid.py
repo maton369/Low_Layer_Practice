@@ -1,5 +1,6 @@
 """c2mermaid のテスト。pytest でも unittest でも動く（python3 -m unittest discover -s tests）。"""
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -17,6 +18,30 @@ def diagrams_of(name):
     path = SAMPLES / name
     diagrams, warnings = c2mermaid.find_diagrams(path, path.read_text(encoding="utf-8"))
     return diagrams, warnings
+
+
+# Mermaid Islands 0.2.0 の src/mermaidParser.ts（createMermaidRegex と cleanMermaidCode）を Python に写したもの。
+# 拡張そのものは動かせないので、拡張が取り出す図と c2mermaid が取り出す図が同じかをこれで確かめる。
+# 拡張は各行を trim し、空行を捨てる（字下げは残さない）。
+ISLANDS_RE = re.compile(r"//\s*mermaid\s*\n([\s\S]*?)//\s*end-mermaid")
+
+
+def islands_extract(text):
+    out = []
+    for m in ISLANDS_RE.finditer(text):
+        lines = []
+        for line in m.group(1).split("\n"):
+            t = line.strip()
+            if t.startswith("//"):
+                t = t[2:].strip()
+            if t:
+                lines.append(t)
+        out.append("\n".join(lines).strip())
+    return out
+
+
+def normalize_like_islands(body):
+    return "\n".join(t for t in (line.strip() for line in body.split("\n")) if t)
 
 
 class TestFormats(unittest.TestCase):
@@ -37,6 +62,30 @@ class TestFormats(unittest.TestCase):
         self.assertEqual(ds[0].body, "sequenceDiagram\n  CPU->>IDT: 割り込み\n  IDT-->>CPU: ハンドラ")
         self.assertEqual(ds[1].body, "flowchart LR\n  X --> Y")
         self.assertIsNone(ds[0].brief)
+
+
+class TestMermaidIslands(unittest.TestCase):
+    """VS Code 拡張 Mermaid Islands の書き方（// mermaid 〜 // end-mermaid）。"""
+
+    def test_island_markers(self):
+        ds, ws = diagrams_of("islands.c")
+        self.assertEqual(len(ds), 1)
+        self.assertEqual(ds[0].title, "max")
+        self.assertEqual(ds[0].line, 2)
+        self.assertEqual(ds[0].brief, "Mermaid Islands（VS Code 拡張）の書き方")
+        self.assertEqual(ds[0].body, "graph LR\n    A[Start] --> B{x > y}\n    B -->|Yes| C[x]")
+        self.assertEqual(len(ws), 1)
+        self.assertIn("islands.c:11", ws[0])
+
+    def test_same_diagrams_as_the_extension_parser(self):
+        path = SAMPLES / "islands.c"
+        ours = [normalize_like_islands(d.body) for d in diagrams_of("islands.c")[0]]
+        self.assertEqual(islands_extract(path.read_text(encoding="utf-8")), ours)
+
+    def test_word_mermaid_in_prose_is_not_a_marker(self):
+        text = "// この関数の mermaid の図はない\nint f(void);\n"
+        ds, ws = c2mermaid.find_diagrams(Path("x.c"), text)
+        self.assertEqual((ds, ws), ([], []))
 
 
 class TestIndentation(unittest.TestCase):
@@ -97,7 +146,7 @@ class TestRender(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             md = out.read_text(encoding="utf-8")
             # ファイルはパスの順、図は行番号の順
-            order = [md.index(f"## {p}") for p in ["fence.c", "indent.c", "linecomment.c", "notitle.c", "strlit.c", "sub/doxygen.h", "unclosed.c"]]
+            order = [md.index(f"## {p}") for p in ["fence.c", "indent.c", "islands.c", "linecomment.c", "notitle.c", "strlit.c", "sub/doxygen.h", "unclosed.c"]]
             self.assertEqual(order, sorted(order))
             self.assertIn("### page_fault_handler (L6)", md)
             self.assertIn("```mermaid\nflowchart TD\n  A[例外発生]", md)

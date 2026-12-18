@@ -6,7 +6,8 @@
 処理の流れ（詳細は README.md）:
   1. lex: 1 文字ずつ読む状態機械で、コメントを取り出し、コメントと文字列を空白にした「コードだけの本文」を作る
   2. clean: コメント記号（行頭の ` * `、`//`）を 1 組だけ取り除く。図の中身は共通の字下げだけを取り除く
-  3. find: 整えた行から ```mermaid 〜 ``` と @mermaid 〜 @endmermaid（\\mermaid も可）を探す
+  3. find: 整えた行から ```mermaid 〜 ```、@mermaid 〜 @endmermaid（\\mermaid も可）、
+     mermaid 〜 end-mermaid（VS Code 拡張 Mermaid Islands の書き方）を探す
   4. title: コメントが閉じた後のコードから、最初の関数・構造体・マクロの名前を探す
   5. render: パスと行番号の順に並べ、目次と元のソースへの相対リンクを付けて書く
 
@@ -160,6 +161,10 @@ _FENCE_OPEN = re.compile(r"^\s*```\s*mermaid\s*$")
 _FENCE_CLOSE = re.compile(r"^\s*```\s*$")
 _DOXY_OPEN = re.compile(r"^\s*[@\\]mermaid\b")
 _DOXY_CLOSE = re.compile(r"^\s*[@\\]endmermaid\b")
+# VS Code 拡張 Mermaid Islands（primenumber/vscode-mermaid-islands 0.2.0）の書き方: `// mermaid` 〜 `// end-mermaid`。
+# 拡張の正規表現は `//\s*mermaid\s*\n` で、行の途中の `// mermaid` にも反応するが、ここでは行全体がマーカーの行だけを取る。
+_ISLAND_OPEN = re.compile(r"^\s*mermaid\s*$")
+_ISLAND_CLOSE = re.compile(r"^\s*end-mermaid\b")
 _BRIEF = re.compile(r"^\s*[@\\]brief\s+(.*)$")
 _COMMAND = re.compile(r"^\s*[@\\]\w+")
 
@@ -172,7 +177,7 @@ def find_brief(lines: list[tuple[int, str]]) -> str | None:
             continue
         parts = [m.group(1).strip()]
         for _, cont in lines[k + 1 :]:
-            if not cont.strip() or _COMMAND.match(cont) or _FENCE_OPEN.match(cont):
+            if not cont.strip() or _COMMAND.match(cont) or _FENCE_OPEN.match(cont) or _ISLAND_OPEN.match(cont):
                 break
             parts.append(cont.strip())
         return " ".join(p for p in parts if p)
@@ -186,7 +191,12 @@ def find_blocks(lines: list[tuple[int, str]], where: str) -> tuple[list[tuple[in
     k = 0
     while k < len(lines):
         lineno, s = lines[k]
-        close = _FENCE_CLOSE if _FENCE_OPEN.match(s) else _DOXY_CLOSE if _DOXY_OPEN.match(s) else None
+        close = (
+            _FENCE_CLOSE if _FENCE_OPEN.match(s)
+            else _DOXY_CLOSE if _DOXY_OPEN.match(s)
+            else _ISLAND_CLOSE if _ISLAND_OPEN.match(s)
+            else None
+        )
         if close is None:
             k += 1
             continue

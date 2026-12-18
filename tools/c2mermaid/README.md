@@ -39,7 +39,24 @@ void page_fault_handler(uint64_t addr);   ← 見出し（直後の関数・構�
 // graph LR
 //   P --> Q
 // ```
+
+// mermaid                          ← VS Code 拡張 Mermaid Islands の書き方（エディタ上で描画される）
+// graph LR
+//   A --> B
+// end-mermaid
+int max(int x, int y);
 ```
+
+### Mermaid Islands と併用する
+
+[Mermaid Islands](https://github.com/primenumber/vscode-mermaid-islands)（0.2.0 で確認）は、`// mermaid` 〜 `// end-mermaid` の行コメントを VS Code の中で図として表示する。エディタで図を見ながら書き、このツールで Markdown にもまとめる、という使い分けができる。拡張のパーサ（`src/mermaidParser.ts`）について確かめたこと:
+
+- C の言語 ID `c` のコメント記号は `//` だけ。`/* */` の中のマーカーは認識されない
+- マーカーは大文字・小文字を区別する（`Mermaid` は不可）。`mermaid` の後ろはその行の終わりまで空白だけ
+- 中身の各行は前後の空白を取り除き、空行を捨てる（字下げは表示に影響しない）
+- `end-mermaid` を書き忘れると、次の `end-mermaid` までを 1 つの図として取る
+
+`tests/test_c2mermaid.py` に拡張の正規表現を写し、両方が同じ図を取り出すことを確かめている（拡張そのものは動かしていない）。
 
 - 行頭の ` * `・`//`（`///`・`//!` も）は 1 組だけ取り除き、図の中の相対的な字下げは残す
 - 文字列・文字リテラルの中の `/*`・`//` はコメントとして扱わない
@@ -62,7 +79,7 @@ void page_fault_handler(uint64_t addr);   ← 見出し（直後の関数・構�
 python3 -m pytest -q tests        # pytest がなければ: python3 -m unittest discover -s tests
 ```
 
-`tests/samples/` のサンプル（2 つの書式、字下げ、行コメント、文字列リテラル、閉じ忘れ、見出しなし、対象外の拡張子）と、出力の形式・順序・`--per-file`・`--ext`・`--check`（mmdc なし）・`--watch`。サンプルを変換した結果は `docs/diagrams.md`。
+`tests/samples/` のサンプル（3 つの書式、字下げ、行コメント、文字列リテラル、閉じ忘れ、見出しなし、対象外の拡張子）と、出力の形式・順序・`--per-file`・`--ext`・`--check`（mmdc なし）・`--watch`。サンプルを変換した結果は `docs/diagrams.md`。
 
 ## 制限
 

@@ -8,6 +8,8 @@
   - [page_fault_handler (L6)](#page_fault_handler-l6)
 - [indent.c](#indentc)
   - [schedule (L2)](#schedule-l2)
+- [islands.c](#islandsc)
+  - [max (L2)](#max-l2)
 - [linecomment.c](#linecommentc)
   - [line_func (L4)](#line_func-l4)
 - [notitle.c](#notitlec)
@@ -46,6 +48,20 @@ flowchart TD
     A --> B
       B --> C
   end
+```
+
+## islands.c
+
+### max (L2)
+
+[islands.c#L2](../tests/samples/islands.c#L2)
+
+Mermaid Islands（VS Code 拡張）の書き方
+
+```mermaid
+graph LR
+    A[Start] --> B{x > y}
+    B -->|Yes| C[x]
 ```
 
 ## linecomment.c
