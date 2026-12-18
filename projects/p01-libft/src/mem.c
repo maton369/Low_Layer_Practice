@@ -6,7 +6,7 @@
 //
 // p01-libft: メモリの関数。契約は include/libft.h、仕様は SUBJECT.md。
 // メモリ・番地・ポインタの前提は docs/memory_basics.md（図と実際の番地の表示）。
-// 各関数の最初の `unsigned char *p = s;` と `unsigned char v = (unsigned char)c;` の意味は docs/memory_basics.md の 8 節。
+// 各関数の最初の `unsigned char *p = s;` と `unsigned char v = (unsigned char)c;` の意味は、ft_memset の中のコメント。
 //
 // どの関数も void * を unsigned char * として 1 バイトずつ扱う。
 // unsigned char は値の表現にパディングビットがなく、どんなオブジェクトのバイトも読み書きしてよい型（C17 6.2.6.1）。
@@ -32,6 +32,37 @@
 //            ^^^^^^^^^^^^^^^^^
 //            p[0]〜p[n-1] の 3 バイトだけ書く。s + n（083）は範囲外
 void *ft_memset(void *s, int c, size_t n) {
+  // 次の 2 行は、メモリに書く前の準備（まだどの箱にも書かない）。ほかの関数の最初の行も同じ考え方。
+  //
+  // 1 行目: 同じ番地を「1 バイトずつの箱の列」として見るポインタ p を作る。
+  //   s は void * なので、番地は持っているが、そこに何バイトの何があるかを知らない。s[i] も s + 1 も書けない。
+  //   同じ番地を unsigned char * の p に入れると、p[i] は「番地 s + i の 1 バイトの箱（0〜255）」になる。
+  //
+  //     引数 s（void *）           中身: 080    番地だけ。s[i] は書けない
+  //     変数 p（unsigned char *）  中身: 080    同じ番地。p[i] は 080 + i の箱
+  //
+  //     番地    080   081   082   083   084
+  //           +-----+-----+-----+-----+-----+
+  //           | 'h' | 'e' | 'l' | 'l' | 'o' |   この箱の列は 1 つだけ。コピーされない
+  //           +-----+-----+-----+-----+-----+
+  //              ^ s も p も、ここを指す
+  //
+  //   コピーされるのは番地（8 バイトの数）だけ。p[0] に書けば、s が指す箱が変わる。
+  //   C では void * から別の型のポインタへの代入にキャストは要らない。
+  //
+  // 2 行目: int の c（4 バイト）を、箱 1 つに入る 0〜255 の値 v にする。
+  //   変換の規則は「256 で割った余り」（C17 6.3.1.3）。この環境では c の一番小さい番地の 1 バイトと同じ値になる
+  //   （リトルエンディアン）。examples/addresses.c を実際に動かした結果:
+  //
+  //     int c の値      c の 4 バイト（番地の小さい順）   (unsigned char)c
+  //     'A' = 65        41  00  00  00                    65  = 0x41
+  //     0x141 = 321     41  01  00  00                    65  = 0x41   上の 3 バイトは捨てる
+  //     -1              ff  ff  ff  ff                    255 = 0xff
+  //     256             00  01  00  00                    0   = 0x00
+  //                     ^^ この 1 バイトが残る
+  //
+  //   箱に入れられるのは 1 バイトだけなので、標準の memset も「c を unsigned char に変換した値で埋める」と決めている。
+  //   ft_memset(buf, 0x141, 3) は 'A' で埋める。
   unsigned char *p = s;
   unsigned char v = (unsigned char)c;
   for (size_t i = 0; i < n; i++) p[i] = v;
@@ -56,6 +87,8 @@ void ft_bzero(void *s, size_t n) { ft_memset(s, 0, n); }
 //           +-----+-----+-----+-----+-----+
 //   番地      080   081   082   083   084
 void *ft_memcpy(void *dst, const void *src, size_t n) {
+  // ft_memset の 1 行目と同じ: 番地はそのままで、1 バイトずつの箱の列として見る。
+  // const は「この番地を通しては書かない」という約束。読むだけの src に付ける。
   unsigned char *d = dst;
   const unsigned char *s = src;
   for (size_t i = 0; i < n; i++) d[i] = s[i];
@@ -123,6 +156,8 @@ void *ft_memmove(void *dst, const void *src, size_t n) {
 //   比較       x     x     =   i = 2 で見つかり、番地 082（&p[2]）を返す
 //           083 の 'l' は見ない（最初の 1 つだけ）。'z' を探すと 5 つとも x で NULL
 void *ft_memchr(const void *s, int c, size_t n) {
+  // ft_memset の 2 行と同じ。比べる相手の p[i] は 0〜255 なので、c も 0〜255 に変換してから比べる。
+  // 変換しないと、c = -1 のとき、0xff の箱（値 255）と -1 は等しくならず、見つからない。
   const unsigned char *p = s;
   unsigned char v = (unsigned char)c;
   for (size_t i = 0; i < n; i++)
