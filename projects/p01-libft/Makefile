@@ -10,10 +10,18 @@ TESTBIN := build/test_libft
 all: $(NAME)
 
 # 後の課題がリンクする静的ライブラリ（サニタイザなし）。
-$(NAME): $(SRCS) include/libft.h
+# .c ごとに .o を作る規則にして、変わった .c（と、それが読むヘッダが変わった .c）だけを作り直す（p45-build_link の 6 節）。
+# -MMD -MP: コンパイルのついでに、その .c が読んだヘッダの一覧を build/*.d に書く。それを include して依存に加える。
+OBJS    := $(patsubst src/%.c,build/%.o,$(SRCS))
+
+$(NAME): $(OBJS)
+	ar rcs $@ $^
+
+build/%.o: src/%.c
 	@mkdir -p build
-	$(foreach s,$(SRCS),$(CC) $(CFLAGS) $(INC) -c $(s) -o build/$(notdir $(s:.c=.o)) &&) true
-	ar rcs $@ $(patsubst src/%.c,build/%.o,$(SRCS))
+	$(CC) $(CFLAGS) $(INC) -MMD -MP -c $< -o $@
+
+-include $(OBJS:.o=.d)
 
 test: $(SRCS) tests/test_libft.c
 	@mkdir -p build

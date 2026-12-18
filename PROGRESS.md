@@ -20,7 +20,8 @@
    - p04-hexdump の解答を書いた（5 ファイル、15/15、validate OK）。入門は `docs/hexdump_basics.md`（1 MiB で write 80 回 対 システムの hexdump 1265 回）
 2. 現在の前提で取り組めるのは p01〜p07（p08 は 02-8 のシグナルの前でも、SUBJECT.md の参考資料を読めば可）
 3. 外部の評価（`docs/adr/0002-curriculum-review.md`）を受けて p43〜p47 を足し、学習の順番を p04 → p43 → p45 → p05 に変えた。p01〜p04 の前提の資料に「観測の実演」と「実物を読む」の節を足した（musl・glibc・util-linux のソースは labs/oss/ に取得。scripts/fetch_oss.sh）。
-   - p43-debug_tools を作った（6 つの不具合を ASan・コアダンプ・watchpoint・/proc・lsof・strace -p・gdb -p で調べる実演。`docs/debug_tools.md`）。次は p45-build_link
+   - p43-debug_tools を作った（6 つの不具合を ASan・コアダンプ・watchpoint・/proc・lsof・strace -p・gdb -p で調べる実演。`docs/debug_tools.md`）。
+   - p45-build_link を作った（4 段階、nm、静的ライブラリの取り込みの単位、リンクのエラー、共有ライブラリと探す順番、glibc の dl-load.c）。実演で p01 の Makefile が全部を作り直していると分かり、.c ごとの規則と -MMD に直した。次は p05-push_swap
 4. 02-2 以降のモジュールも projects の課題（p17〜p47）として進める（2026-12-18 の学習者の指示）。順番は `projects/README.md` の「学習の順番」。p08 の次は p44、その次が p17（xv6 の syscall lab。解答は labs/ のみ）
 5. p09〜p16 のテストとスターターは、前提のモジュールに着いたときに作る（`projects/README.md` の一覧）
 

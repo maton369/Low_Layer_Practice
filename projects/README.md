@@ -91,7 +91,7 @@ pNN-name/
 | [p42-bytecode_vm](p42-bytecode_vm/SUBJECT.md) | 06（任意）（p09 の後） | 概要のみ。解答: 公開 |
 | [p43-debug_tools](p43-debug_tools/SUBJECT.md) | 横断（00〜02）（p04 の後） | 実演あり（`docs/debug_tools.md`） |
 | [p44-git_history](p44-git_history/SUBJECT.md) | 10（早期にも）（p08 の後） | 概要のみ。解答・実演: 公開 |
-| [p45-build_link](p45-build_link/SUBJECT.md) | 横断（00-5 の再訪）（p43 の後） | 概要のみ。解答・実演: 公開 |
+| [p45-build_link](p45-build_link/SUBJECT.md) | 横断（00-5 の再訪）（p43 の後） | 実演あり（`docs/build_link.md`） |
 | [p46-db_ops](p46-db_ops/SUBJECT.md) | 05（p32 の後） | 概要のみ。解答・実演: 公開 |
 | [p47-k8s_basics](p47-k8s_basics/SUBJECT.md) | 08（中優先・任意）（p11、p38 の後） | 概要のみ。解答・実演: 公開 |
 
