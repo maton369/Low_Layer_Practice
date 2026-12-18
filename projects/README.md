@@ -70,7 +70,7 @@ pNN-name/
 | [p21-xv6_fs](p21-xv6_fs/SUBJECT.md) | 02-6（p20 の後） | 完了 100/100（制限時間を延ばした採点。入門: `docs/fs_basics.md`。解答は labs/ のみ） |
 | [p22-xv6_mmap](p22-xv6_mmap/SUBJECT.md) | 02-7（p21 の後） | 完了 170/170（入門: `docs/mmap_basics.md`。解答は labs/ のみ） |
 | [p23-supervisor](p23-supervisor/SUBJECT.md) | 02-8（p08 の後） | 解答あり 13/13（入門: `docs/supervisor_basics.md`） |
-| [p24-xv6_lock](p24-xv6_lock/SUBJECT.md) | 03（p20、p10 の後） | 概要のみ。解答: 非公開 |
+| [p24-xv6_lock](p24-xv6_lock/SUBJECT.md) | 03（p20、p10 の後） | 完了 100/100（入門: `docs/lock_basics.md`。解答は labs/ のみ） |
 | [p25-thread_pool](p25-thread_pool/SUBJECT.md) | 03（p10 の後） | 概要のみ。解答: 公開 |
 | [p26-event_loop](p26-event_loop/SUBJECT.md) | 03（p25 の後） | 概要のみ。解答: 公開 |
 | [p27-go_workers](p27-go_workers/SUBJECT.md) | 03（p25 の後） | 概要のみ。解答: 公開 |
