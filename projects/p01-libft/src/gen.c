@@ -1,3 +1,9 @@
+// 読む順番 5/7（全体の順番と依存の図は docs/memory_basics.md の「読む順番」）
+//   前に読む: src/conv.c
+//   次に読む: src/put.c
+//   このファイルが使う: str.c の ft_strlen・ft_strdup・ft_strchr、mem.c の ft_memcpy
+//   このファイルを使う: なし（ライブラリの中では呼ばれない。後の課題では p07-pipex が ft_split を使う）
+//
 // p01-libft: 新しい文字列を作る関数。契約は include/libft.h、仕様は SUBJECT.md。
 //
 // どの関数も、malloc で新しい箱の列を確保して返す。元の文字列は変えない（ft_striteri だけは例外）。

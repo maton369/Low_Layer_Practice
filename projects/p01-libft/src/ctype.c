@@ -1,3 +1,9 @@
+// 読む順番 1/7（全体の順番と依存の図は docs/memory_basics.md の「読む順番」）
+//   前に読む: docs/memory_basics.md
+//   次に読む: src/mem.c
+//   このファイルが使う: なし（ほかのファイルの関数を呼ばない）
+//   このファイルを使う: conv.c（ft_atoi が ft_isdigit を呼ぶ）
+//
 // p01-libft: 文字の分類と大文字・小文字の変換。契約は include/libft.h、仕様は SUBJECT.md。
 //
 // 引数の c は int で、unsigned char の値（0〜255）か EOF（-1）が来る。

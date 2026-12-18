@@ -1,3 +1,9 @@
+// 読む順番 2/7（全体の順番と依存の図は docs/memory_basics.md の「読む順番」）
+//   前に読む: src/ctype.c
+//   次に読む: src/str.c
+//   このファイルが使う: なし（ほかのファイルの関数を呼ばない）
+//   このファイルを使う: str.c（ft_strdup が ft_memcpy）、conv.c（ft_calloc が ft_bzero）、gen.c（ft_substr・ft_strjoin が ft_memcpy）
+//
 // p01-libft: メモリの関数。契約は include/libft.h、仕様は SUBJECT.md。
 // メモリ・番地・ポインタの前提は docs/memory_basics.md（図と実際の番地の表示）。
 // 各関数の最初の `unsigned char *p = s;` と `unsigned char v = (unsigned char)c;` の意味は docs/memory_basics.md の 8 節。

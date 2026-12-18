@@ -1,3 +1,9 @@
+// 読む順番 6/7（全体の順番と依存の図は docs/memory_basics.md の「読む順番」）
+//   前に読む: src/gen.c
+//   次に読む: src/list.c
+//   このファイルが使う: str.c の ft_strlen（ft_putstr_fd の中）
+//   このファイルを使う: なし（ライブラリの中では呼ばれない）
+//
 // p01-libft: ファイル記述子（fd）への出力。契約は include/libft.h、仕様は SUBJECT.md。
 //
 // write(fd, 番地, n) はシステムコール。ここで処理が OS（カーネル）に移り、

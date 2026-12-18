@@ -1,3 +1,9 @@
+// 読む順番 4/7（全体の順番と依存の図は docs/memory_basics.md の「読む順番」）
+//   前に読む: src/str.c
+//   次に読む: src/gen.c
+//   このファイルが使う: ctype.c の ft_isdigit（ft_atoi）、mem.c の ft_bzero（ft_calloc）
+//   このファイルを使う: なし（ライブラリの中では呼ばれない）
+//
 // p01-libft: 文字列と数の変換、ゼロで埋めた確保。契約は include/libft.h、仕様は SUBJECT.md。
 #include <limits.h>
 #include <stdint.h>

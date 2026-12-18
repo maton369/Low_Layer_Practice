@@ -1,3 +1,9 @@
+// 読む順番 3/7（全体の順番と依存の図は docs/memory_basics.md の「読む順番」）
+//   前に読む: src/mem.c
+//   次に読む: src/conv.c
+//   このファイルが使う: mem.c の ft_memcpy（ft_strdup の中）
+//   このファイルを使う: gen.c（ft_strlen・ft_strdup・ft_strchr）、put.c（ft_strlen）
+//
 // p01-libft: 文字列の関数。契約は include/libft.h、仕様は SUBJECT.md。
 // メモリ・番地・ポインタの前提は docs/memory_basics.md、mem.c の図の読み方も同じ。
 //
