@@ -58,3 +58,7 @@ done
 for f in db/log_reader.cc db/log_writer.cc db/log_format.h doc/log_format.md; do
   get "$d/leveldb-1.23/$f" "https://raw.githubusercontent.com/google/leveldb/1.23/$f"
 done
+# bbolt 1.4.0（p31 の B+ 木の分割と再均衡）
+for f in node.go bucket.go; do
+  get "$d/bbolt-1.4.0/$f" "https://raw.githubusercontent.com/etcd-io/bbolt/v1.4.0/$f"
+done

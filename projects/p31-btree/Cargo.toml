@@ -1,0 +1,12 @@
+# p31-btree。標準ライブラリだけを使う（依存なし。AGENTS.md §4: 原理を学ぶ自作演習）
+[package]
+name = "btree"
+version = "0.1.0"
+edition = "2024"
+
+[lints.clippy]
+# ページの中身（ディスクから読んだバイト）を、添字で読まない
+indexing_slicing = "deny"
+
+[profile.release]
+overflow-checks = true
