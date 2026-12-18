@@ -17,6 +17,7 @@
    - p01-libft の解答はすべて書いた（7 ファイル、13283/13283）。各行のコメント（例の値で箱の変化を追う）を全ファイルに付けた。学習者は str.c で「具体の粒度で理解できた」と確認済み
    - p02-ft_printf の解答を書いた（5 ファイル、core・flags とも 36/36、validate OK）。入門は `docs/varargs_basics.md`（AArch64 の va_list の中身を実際に表示）。
    - p03-get_next_line の解答を書いた（3 ファイル、BUFFER_SIZE 1・3・42・1000 万で 129/129、multi も）。入門は `docs/read_basics.md`
+   - p04-hexdump の解答を書いた（5 ファイル、15/15、validate OK）。入門は `docs/hexdump_basics.md`（1 MiB で write 80 回 対 システムの hexdump 1265 回）
 2. 現在の前提で取り組めるのは p01〜p07（p08 は 02-8 のシグナルの前でも、SUBJECT.md の参考資料を読めば可）
 3. 02-2 以降のモジュールも projects の課題（p17〜p42）として進める（2026-12-18 の学習者の指示）。順番は `projects/README.md` の「学習の順番」。p08 の次は p17（xv6 の syscall lab。解答は labs/ のみ）
 4. p09〜p16 のテストとスターターは、前提のモジュールに着いたときに作る（`projects/README.md` の一覧）
