@@ -5,7 +5,7 @@
 ## 進め方
 
 - **解答はエージェントが書き、学習者が読んで学ぶ**（2026-12-18 の学習者の指示。最初の「解答は書かない」から変更。`AGENTS.md` §2）。
-- 解答の C ファイルには、各関数の処理の流れと、メモリの中身の変化を Mermaid の図で行コメントに書く（`// mermaid` 〜 `// end-mermaid`）。`make diagrams` で `docs/diagrams.md` にまとめ、VS Code の Markdown プレビュー（Mermaid に対応した拡張が必要）か GitHub で見る。VS Code 拡張 Mermaid Islands は、描画のたびに起動する Chrome が終了せず残る問題があるので使わない（`PROGRESS.md` の記録）。
+- 解答の C ファイルのコメントには、メモリの箱（番地付きのバイト）の中身が実行前後でどう変わるかを、文字の図で書く。前提の知識は Markdown の資料に Mermaid の図で書く（p01 は `p01-libft/docs/memory_basics.md`。VS Code の Markdown プレビューか GitHub で見る）。
 - 試行中: 1 ファイルずつ書いて学習者が確認する。最初の 1 ファイルは `p01-libft/src/mem.c`。
 - 読み終えたら、`SUBJECT.md` の「説明できるか」の問いと「発展」の計測・比較に取り組む。`HINTS.md` は、自分で考えてから解答を読むときの手がかりとして残す。
 
@@ -22,7 +22,6 @@ docker compose run --rm lab bash -c 'cd projects/p01-libft && make test'
 | `make` | `src/` をビルドする（ライブラリまたは実行ファイル） |
 | `make test` | テストを ASan・UBSan 付きでビルドして実行する |
 | `make validate` | テスト自体の確認（スターターのままでテストが失敗すること、参照用の実装がある課題ではテストが通ること）。採点の仕組みを変えたときに使う |
-| `make diagrams` | `src/` のコメントの Mermaid 図を `docs/diagrams.md` にまとめる（p01 から順に追加） |
 | `make clean` | 生成物を消す |
 
 C のフラグは `AGENTS.md` §4 と同じ（`-std=c17 -Wall -Wextra -Wpedantic -Werror` と ASan・UBSan）。共通の設定は `common.mk`。

@@ -6,7 +6,7 @@ SRCS    := $(wildcard src/*.c)
 INC     := -Iinclude
 TESTBIN := build/test_libft
 
-.PHONY: all test validate diagrams clean
+.PHONY: all test validate examples clean
 all: $(NAME)
 
 # 後の課題がリンクする静的ライブラリ（サニタイザなし）。
@@ -30,9 +30,11 @@ validate:
 	./build/v_ref ctype mem > build/v_ref.log 2>&1; grep -q '\[ OK \] ctype' build/v_ref.log && grep -q '\[ OK \] mem' build/v_ref.log \
 	  && echo "validate: libc の参照の実装で ctype・mem のテストが通る: OK" || { cat build/v_ref.log; echo "validate: NG"; exit 1; }
 
-# src/ のコメントの Mermaid 図を docs/diagrams.md にまとめる（tools/c2mermaid、AGENTS.md §2）。
-diagrams:
-	python3 ../../tools/c2mermaid/c2mermaid.py src -o docs/diagrams.md
+# docs/memory_basics.md の実行例（番地とバイトの並びを表示する）。
+examples: build/addresses
+build/addresses: examples/addresses.c
+	@mkdir -p build
+	$(CC) $(CFLAGS) $(SAN) $< -o $@
 
 clean:
 	rm -rf build $(NAME)

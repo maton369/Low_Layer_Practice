@@ -1,26 +1,29 @@
 // p01-libft: メモリの関数。契約は include/libft.h、仕様は SUBJECT.md。
-//
-// 図は VS Code 拡張 Mermaid Islands（primenumber.mermaid-islands）の書き方で書く:
-// 行コメントの `// mermaid` 〜 `// end-mermaid` の間が、エディタ上でコメントの上に図として表示される。
-// 拡張は C では `//` しか認識しない（/* */ の中は描画されない）。
-// 同じ図は make diagrams（tools/c2mermaid）で docs/diagrams.md にもまとまる。
+// メモリ・番地・ポインタの前提は docs/memory_basics.md（図と実際の番地の表示）。
 //
 // どの関数も void * を unsigned char * として 1 バイトずつ扱う。
 // unsigned char は値の表現にパディングビットがなく、どんなオブジェクトのバイトも読み書きしてよい型（C17 6.2.6.1）。
 // 符号付きの char で比べると、0x80 以上のバイトが負の値になり、memcmp の符号が逆になる（SUBJECT.md の問い 3）。
+//
+// 図の番地は下 3 桁だけを書く（例: 080 は 0x...080）。memset・memchr・memmove の例は
+// examples/addresses.c を実際に動かした結果と同じ番地、memcpy・memcmp の番地と値は説明用の例。
 #include <stdint.h>
 
 #include "libft.h"
 
 // @brief s から n バイトを、c を unsigned char に変換した値で埋めて s を返す。
+// c は int だが、下位 8 ビットだけを使う（'A' なら 0x41）。
 //
-// mermaid
-// flowchart LR
-//   A["c (int)"] -->|"(unsigned char)c<br/>下位 8 ビットだけ"| B[v]
-//   B --> C{"i < n ?"}
-//   C -->|yes| D["p[i] = v; i++"] --> C
-//   C -->|no| E[return s]
-// end-mermaid
+// 例: memset(buf, 'A', 3)    buf = "hello"、s = 080
+//
+//   番地      080   081   082   083   084
+//           +-----+-----+-----+-----+-----+
+//   前      | 'h' | 'e' | 'l' | 'l' | 'o' |
+//           +-----+-----+-----+-----+-----+
+//   後      | 'A' | 'A' | 'A' | 'l' | 'o' |
+//           +-----+-----+-----+-----+-----+
+//            ^^^^^^^^^^^^^^^^^
+//            p[0]〜p[n-1] の 3 バイトだけ書く。s + n（083）は範囲外
 void *ft_memset(void *s, int c, size_t n) {
   unsigned char *p = s;
   unsigned char v = (unsigned char)c;
@@ -30,21 +33,21 @@ void *ft_memset(void *s, int c, size_t n) {
 
 void ft_bzero(void *s, size_t n) { ft_memset(s, 0, n); }
 
-// @brief src から dst へ n バイトを前から順に写す。重なりは考えない（呼び出し側の誤り）。
+// @brief src から dst へ n バイトを前から順に写す。重なりは考えない（重なるなら memmove を使う）。
 // n == 0 ならポインタを読まない（テストは NULL, NULL, 0 を渡す）。
 //
-// mermaid
-// flowchart LR
-//   subgraph src
-//     s0[0] --- s1[1] --- s2["…"] --- sn["n−1"]
-//   end
-//   subgraph dst
-//     d0[0] --- d1[1] --- d2["…"] --- dn["n−1"]
-//   end
-//   s0 -->|1 回目| d0
-//   s1 -->|2 回目| d1
-//   sn -->|n 回目| dn
-// end-mermaid
+// 例: memcpy(dst, src, 4)    src = 0a0 の "wxyz"、dst = 080 の "hello"
+//
+//   番地      0a0   0a1   0a2   0a3
+//           +-----+-----+-----+-----+
+//   src     | 'w' | 'x' | 'y' | 'z' |
+//           +-----+-----+-----+-----+
+//              |     |     |     |
+//              v     v     v     v   i = 0, 1, 2, 3 の順に d[i] = s[i]
+//           +-----+-----+-----+-----+-----+
+//   dst 後  | 'w' | 'x' | 'y' | 'z' | 'o' |   084 の 'o' は範囲外なので残る
+//           +-----+-----+-----+-----+-----+
+//   番地      080   081   082   083   084
 void *ft_memcpy(void *dst, const void *src, size_t n) {
   unsigned char *d = dst;
   const unsigned char *s = src;
@@ -53,30 +56,41 @@ void *ft_memcpy(void *dst, const void *src, size_t n) {
 }
 
 // @brief 重なってもよいコピー。dst が src より後ろで重なるときだけ、後ろから写す。
-// 前から写すと、まだ読んでいない src の後半を先に上書きしてしまう。
 // 位置の比較は uintptr_t で行う: 別々のオブジェクトを指すポインタどうしを < で比べるのは
 // C では未定義動作なので、整数に変換して比べる（変換の結果は処理系定義だが、glibc・この環境では単純なアドレス）。
 //
-// mermaid
-// flowchart TD
-//   A[ft_memmove] --> B{"dst == src<br/>または n == 0 ?"}
-//   B -->|yes| R[return dst]
-//   B -->|no| C{"dst > src かつ<br/>dst < src + n ?<br/>（dst が後ろで重なる）"}
-//   C -->|yes| D["後ろから: i = n−1 … 0<br/>d[i] = s[i]"]
-//   C -->|no| E["前から: i = 0 … n−1<br/>d[i] = s[i]"]
-//   D --> R
-//   E --> R
-// end-mermaid
+// 例: memmove(buf + 2, buf, 4)    buf = "abcdo"、src = 080、dst = 082、n = 4
 //
-// 重なりの例（src = 0x100、dst = 0x102、n = 4）:
+//   番地        080   081   082   083   084   085
+//             +-----+-----+-----+-----+
+//   src       |  s0 |  s1 |  s2 |  s3 |
+//             +-----+-----+-----+-----+
+//                         +-----+-----+-----+-----+
+//   dst                   |  d0 |  d1 |  d2 |  d3 |
+//                         +-----+-----+-----+-----+
+//                         ^^^^^^^^^^^
+//                         082・083 は src と dst の両方に入る（重なり）
 //
-// mermaid
-// flowchart LR
-//   subgraph mem["メモリ 0x100 … 0x105"]
-//     a["0x100<br/>s[0]"] --- b["0x101<br/>s[1]"] --- c["0x102<br/>s[2] = d[0]"] --- d["0x103<br/>s[3] = d[1]"] --- e["0x104<br/>d[2]"] --- f["0x105<br/>d[3]"]
-//   end
-//   note["前から写すと d[0]（= s[2]）を先に上書きし、<br/>3 回目に読む s[2] が壊れている → 後ろから写す"]
-// end-mermaid
+// 前から写すと壊れる（memcpy と同じ順）。[ ] はその回に書いた箱
+//
+//                080  081  082  083  084  085
+//   最初          a    b    c    d    o    00
+//   1: d0=s0      a    b   [a]   d    o    00   082 の c を上書き
+//   2: d1=s1      a    b    a   [b]   o    00   083 の d を上書き
+//   3: d2=s2      a    b    a    b   [a]   00   s2（082）はもう a。写したいのは c
+//   4: d3=s3      a    b    a    b    a   [b]   結果 a b a b a b（誤り）
+//
+// 後ろから写すと正しい（i = n-1 から 0 へ）
+//
+//                080  081  082  083  084  085
+//   最初          a    b    c    d    o    00
+//   1: d3=s3      a    b    c    d    o   [d]
+//   2: d2=s2      a    b    c    d   [c]   d
+//   3: d1=s1      a    b    c   [b]   c    d   s3 は 1 回目に読み終えたので、083 を上書きしてよい
+//   4: d0=s0      a    b   [a]   b    c    d   結果 a b a b c d（正しい。実行結果と同じ）
+//
+// dst が src より後ろで重なる（src < dst < src + n）→ 後ろから。それ以外 → 前から
+// （dst が前にあるときは、前から写せば、書く箱をまだ読まない）。
 void *ft_memmove(void *dst, const void *src, size_t n) {
   unsigned char *d = dst;
   const unsigned char *s = src;
@@ -92,14 +106,15 @@ void *ft_memmove(void *dst, const void *src, size_t n) {
 
 // @brief s の先頭 n バイトから、(unsigned char)c と等しい最初のバイトを探す。なければ NULL。
 //
-// mermaid
-// flowchart TD
-//   A["v = (unsigned char)c"] --> B{"i < n ?"}
-//   B -->|no| N[return NULL]
-//   B -->|yes| C{"p[i] == v ?"}
-//   C -->|yes| F["return &p[i]<br/>（const を外して返す: 標準の memchr と同じ契約）"]
-//   C -->|no| D[i++] --> B
-// end-mermaid
+// 例: memchr(buf, 'l', 5)    buf = "hello"、s = 080
+//
+//   番地      080   081   082   083   084
+//           +-----+-----+-----+-----+-----+
+//   中身    | 'h' | 'e' | 'l' | 'l' | 'o' |
+//           +-----+-----+-----+-----+-----+
+//   i          0     1     2
+//   比較       x     x     =   i = 2 で見つかり、番地 082（&p[2]）を返す
+//           083 の 'l' は見ない（最初の 1 つだけ）。'z' を探すと 5 つとも x で NULL
 void *ft_memchr(const void *s, int c, size_t n) {
   const unsigned char *p = s;
   unsigned char v = (unsigned char)c;
@@ -109,19 +124,16 @@ void *ft_memchr(const void *s, int c, size_t n) {
 }
 
 // @brief 先頭 n バイトを unsigned char として比べ、最初に違うバイトの差を返す。全部同じなら 0。
-// 差は int に格上げしてから引くので、0x00 と 0xFF の比較は −255（負）になる。
 //
-// mermaid
-// sequenceDiagram
-//   participant A as a[i]
-//   participant B as b[i]
-//   participant R as 戻り値
-//   loop i = 0 … n−1
-//     A->>R: 同じなら次へ
-//   end
-//   Note over A,B: 最初に違う i で
-//   A->>R: (int)a[i] − (int)b[i]（符号が大小を表す）
-// end-mermaid
+// 例: a = {0x61, 0x80}、b = {0x61, 0x7f}、n = 2
+//
+//   i              0           1
+//   a[i]          0x61     0x80 = 128
+//   b[i]          0x61     0x7f = 127
+//   比較           同じ          違う   → 128 − 127 = 1（正: a のほうが大きい）
+//
+// 符号付きの char で読むと 0x80 は −128 になり、−128 − 127 = −255（負: 大小が逆）。
+// 差は int に格上げしてから引くので、0x00 と 0xff の比較は −255 になる（unsigned char どうしの引き算でも負になれる）。
 int ft_memcmp(const void *a, const void *b, size_t n) {
   const unsigned char *x = a, *y = b;
   for (size_t i = 0; i < n; i++)

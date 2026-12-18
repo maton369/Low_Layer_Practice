@@ -13,8 +13,8 @@
 ## 次にやること
 
 1. **学習者は `projects/` を先に進める（2026-12-18 の学習者の決定）**。p01-libft から順に、エージェントが解答を書き、学習者が読む
-   - 図: 解答のコメントに Mermaid を `// mermaid` 〜 `// end-mermaid` で書き、`make diagrams` で `docs/diagrams.md` にまとめ、VS Code の Markdown プレビューで見る（学習者の選択）。VS Code 拡張 Mermaid Islands は使わない（下の 2026-12-18 の件）
-   - 学習者はメモリと番地のイメージがない。次の作業は、番地付きのバイトの列で示す入門の資料（`projects/p01-libft/docs/memory_basics.md`）と、`mem.c` の各関数の実行前後のバイトの図
+   - 図: ソースのコメントは文字の図（番地付きのバイトの実行前後）、前提の知識は `docs/` の Markdown に Mermaid で書く（学習者の指示）。VS Code 拡張 Mermaid Islands は使わない（下の 2026-12-18 の件）
+   - `mem.c` と `docs/memory_basics.md` を学習者が確認中。良ければ p01 の残りのファイル（ctype・str・conv・gen・put・list）に進む
 2. 現在の前提で取り組めるのは p01〜p07（p08 は 02-8 のシグナルの前でも、SUBJECT.md の参考資料を読めば可）
 3. `projects/` の区切りがついたら、02-2（システムコール、syscall lab）に戻る
 4. p09〜p16 のテストとスターターは、前提のモジュールに着いたときに作る（`projects/README.md` の一覧）
