@@ -4,14 +4,14 @@
 include ../common.mk
 
 NAME   := libft_malloc.so
-SRCS   := $(wildcard src/*.c)
-INC    := -Iinclude
-SOFLAGS := -shared -fPIC -pthread
+SRCS   := $(wildcard src/*.c) ../p01-libft/src/mem.c
+INC    := -Iinclude -I../p01-libft/include
+SOFLAGS := -shared -fPIC -pthread -fvisibility=hidden
 
 .PHONY: all test validate clean
 all: $(NAME)
 
-$(NAME): $(SRCS) include/ft_malloc.h
+$(NAME): $(SRCS) include/ft_malloc.h src/alloc_int.h
 	$(CC) $(CFLAGS) $(SOFLAGS) $(INC) -o $@ $(SRCS)
 
 build/test_malloc: tests/test_malloc.c
