@@ -1,0 +1,14 @@
+# p32-mvcc。標準ライブラリだけを使う。CRC-32 は p30 の実装を使う（同じコードを 2 か所に持たない）
+[package]
+name = "mvcc"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+kvlog = { path = "../p30-kv_log" }
+
+[lints.clippy]
+indexing_slicing = "deny"
+
+[profile.release]
+overflow-checks = true

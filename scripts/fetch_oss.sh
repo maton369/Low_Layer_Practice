@@ -62,3 +62,5 @@ done
 for f in node.go bucket.go; do
   get "$d/bbolt-1.4.0/$f" "https://raw.githubusercontent.com/etcd-io/bbolt/v1.4.0/$f"
 done
+# Badger 4.5.0（p32 のトランザクションの衝突の確かめ）
+get "$d/badger-4.5.0/txn.go" "https://raw.githubusercontent.com/dgraph-io/badger/v4.5.0/txn.go"

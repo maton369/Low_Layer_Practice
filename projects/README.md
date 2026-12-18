@@ -78,7 +78,7 @@ pNN-name/
 | [p29-cs144](p29-cs144/SUBJECT.md) | 04（p28、p26 の後） | 完了 checkpoint 0〜3・5・6（入門: `docs/tcp_basics.md`。解答は labs/ のみ） |
 | [p30-kv_log](p30-kv_log/SUBJECT.md) | 05（p03 の後） | 解答あり（入門: `docs/kv_basics.md`） |
 | [p31-btree](p31-btree/SUBJECT.md) | 05（p30 の後） | 解答あり（入門: `docs/btree_basics.md`） |
-| [p32-mvcc](p32-mvcc/SUBJECT.md) | 05（p31 の後） | 概要のみ。解答: 公開 |
+| [p32-mvcc](p32-mvcc/SUBJECT.md) | 05（p31 の後） | 解答あり（入門: `docs/mvcc_basics.md`） |
 | [p33-bustub](p33-bustub/SUBJECT.md) | 05（p28、p32 の後） | 概要のみ。解答: 非公開（P1・P2 はエージェント不可） |
 | [p34-mapreduce](p34-mapreduce/SUBJECT.md) | 07（p27 の後） | 概要のみ。解答: 非公開 |
 | [p35-kv_server](p35-kv_server/SUBJECT.md) | 07（p34 の後） | 概要のみ。解答: 非公開 |
@@ -148,7 +148,7 @@ GPT による評価（`docs/prompts/curriculum_review.md` で依頼。採否は 
 | p16-ping | iputils の `ping_common.c`（統計・終わり方）と `ping.c`（誤りの列） |
 | p30-kv_log | LevelDB の `log_reader.cc`（切れたレコードと CRC の扱い） |
 | p31-btree | bbolt の `node.go`（split・rebalance）と `bucket.go`（FillPercent） |
-| p32 | bbolt か SQLite |
+| p32-mvcc | Badger の `txn.go`（読んだキーの衝突の確かめ） |
 | p36-raft | etcd の raft |
 
 課題の重点（費用に対する効果から、短くしてよいもの）:
