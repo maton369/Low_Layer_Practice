@@ -1,0 +1,13 @@
+# p13-packet_parser。標準ライブラリだけを使う（依存なし。AGENTS.md §4: 原理を学ぶ自作演習）
+[package]
+name = "packet_parser"
+version = "0.1.0"
+edition = "2024"
+
+[lints.clippy]
+# 入力（パケット）を信頼しない: 添字やスライスの範囲外で panic しうる書き方を禁じ、src/bytes.rs の Buf だけで読む
+indexing_slicing = "deny"
+
+[profile.release]
+# 桁あふれを release でも panic にする（壊れた入力で計算がずれたときに、黙って誤った表示をせず、テストで見つかる）
+overflow-checks = true

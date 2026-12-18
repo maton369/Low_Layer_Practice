@@ -18,6 +18,7 @@ text = open(path).read()
 assert text.count(old) == 1, old
 open(path, "w").write(text.replace(old, new))
 PY
+  [ $? -eq 0 ] || { echo "  ??   $name: 置き換える文字列が見つからない（解答の書き方が変わった）"; return; }
   local core="$work/src/http_parser.cpp $work/src/config.cpp $work/src/handler.cpp"
   local flags="-std=c++20 -g -O1 $san -Iinclude -I$loop/include -Wno-unused"
   g++ $flags -o "$work/test_units" $core tests/test_units.cpp &&

@@ -63,7 +63,7 @@
 | ft_irc | 04 | 対象外（webserv と学ぶことが重なる。プロトコルの解析・複数クライアントは webserv で扱う） |
 | Inception | Docker Compose（ADR 0001）、02 の namespace・cgroups | 対象外（Compose の構成作業が中心で、内部原理は `p11-container` で扱う） |
 | コンテナランタイムの自作 | 02（namespace・cgroups） | 新規 `p11-container`（仕様のみ。02 の後半） |
-| パケット解析器 | 04（tcpdump） | 新規 `p13-packet_parser`（仕様のみ。04） |
+| パケット解析器 | 04（tcpdump） | 新規 `p13-packet_parser`（解答あり。Rust、tcpdump と出力を比べる） |
 
 ### グラフィックス・C++
 

@@ -59,7 +59,7 @@ pNN-name/
 | [p10-philosophers](p10-philosophers/SUBJECT.md) | 03 | 解答あり 17/17（入門: `docs/philo_basics.md`） |
 | [p11-container](p11-container/SUBJECT.md) | 02（namespace・cgroups） | 解答あり 12/12（入門: `docs/container_basics.md`。lab-priv の root で） |
 | [p12-webserv](p12-webserv/SUBJECT.md) | 04（p29、p26 の後） | 解答あり 単体 61・サーバー 36（入門: `docs/webserv_basics.md`） |
-| [p13-packet_parser](p13-packet_parser/SUBJECT.md) | 04 | 仕様の概要のみ |
+| [p13-packet_parser](p13-packet_parser/SUBJECT.md) | 04（p29 の後） | 解答あり tcpdump と 62 行一致（入門: `docs/packet_basics.md`） |
 | [p14-raytracer](p14-raytracer/SUBJECT.md) | 00-2 | 仕様の概要のみ（任意） |
 | [p15-strace](p15-strace/SUBJECT.md) | 02 | 解答あり 10/10（入門: `docs/strace_basics.md`） |
 | [p16-ping](p16-ping/SUBJECT.md) | 04 | 仕様の概要のみ |
@@ -144,6 +144,7 @@ GPT による評価（`docs/prompts/curriculum_review.md` で依頼。採否は 
 | p25-thread_pool・p27-go_workers | Go のランタイム（`runtime/proc.go`） |
 | p29-cs144 | Linux の TCP（`net/ipv4/tcp_input.c`）を tcpdump と合わせて |
 | p12-webserv | nginx の要求の解析（`ngx_http_parse.c`・`ngx_http_request.c`） |
+| p13-packet_parser | tcpdump の `print-tcp.c`（相対の番号・切り詰め）と `print-domain.c`（名前の圧縮） |
 | p30〜p32 | bbolt か SQLite |
 | p36-raft | etcd の raft |
 

@@ -46,3 +46,7 @@ done
 for f in src/http/ngx_http_parse.c src/http/ngx_http_request.c; do
   get "$d/nginx-1.26.3/$f" "https://raw.githubusercontent.com/nginx/nginx/release-1.26.3/$f"
 done
+# tcpdump 4.99.6（p13 の表示の形を合わせる）
+for f in print-tcp.c print-domain.c print-ip.c print-ip6.c print-udp.c print-icmp.c print-arp.c print-ether.c; do
+  get "$d/tcpdump-4.99.6/$f" "https://raw.githubusercontent.com/the-tcpdump-group/tcpdump/tcpdump-4.99.6/$f"
+done
