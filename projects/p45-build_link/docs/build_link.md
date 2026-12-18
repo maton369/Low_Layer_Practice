@@ -52,7 +52,7 @@ main:
 --- str.o（一部）
                  U ft_memcpy        ← ft_strdup が mem.o の ft_memcpy を使う
 0000000000000000 T ft_strlen
-000000000000002a8 T ft_strdup
+00000000000002a8 T ft_strdup
 ```
 
 リンクとは、すべての `U` を、どこかの `T` に結び付ける作業です。結び付け先が見つからないと「undefined reference」、2 つ見つかると「multiple definition」になります（4 節）。
