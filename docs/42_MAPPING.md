@@ -59,7 +59,7 @@
 |---|---|---|
 | Born2beroot | Docker 環境（ADR 0001）。仮想マシンの構築・LVM・sudo の設定は扱っていない | 対象外（理由: macOS ARM64 で仮想マシンの課題を用意すると環境が大きく増える。ユーザー・権限・サービスは 02 の Linux の観測で扱う） |
 | NetPractice | 04（IP・サブネット・ルーティング） | 04 の演習に含める（独立した課題にしない） |
-| webserv | 04 で CS144・net/http を扱う予定 | 新規 `p12-webserv`（仕様のみ。04 の後半） |
+| webserv | 04 で CS144・net/http を扱う予定 | 新規 `p12-webserv`（解答あり。p26 のイベントループの上に作る） |
 | ft_irc | 04 | 対象外（webserv と学ぶことが重なる。プロトコルの解析・複数クライアントは webserv で扱う） |
 | Inception | Docker Compose（ADR 0001）、02 の namespace・cgroups | 対象外（Compose の構成作業が中心で、内部原理は `p11-container` で扱う） |
 | コンテナランタイムの自作 | 02（namespace・cgroups） | 新規 `p11-container`（仕様のみ。02 の後半） |

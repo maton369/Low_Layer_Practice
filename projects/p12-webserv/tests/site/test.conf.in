@@ -1,0 +1,22 @@
+# tests/run_tests.sh が @P1@・@P2@ を空いているポートに置き換え、作業用のディレクトリに写して使う
+timeout_ms 2000;
+server {
+  listen @P1@;
+  server_name a.test;
+  client_max_body_size 65536;
+  error_page 404 errors/404.html;
+  location / { root www; index index.html; }
+  location /files { root www/files; autoindex on; }
+  location /upload { methods GET POST DELETE; root uploads; upload_store uploads; }
+  location /cgi-bin { methods GET POST; root cgi-bin; cgi .py /usr/bin/python3; }
+  location /old { return 301 /new/; }
+}
+server {
+  listen @P1@;
+  server_name b.test;
+  location / { root other; index index.html; }
+}
+server {
+  listen @P2@;
+  location / { root www; }
+}

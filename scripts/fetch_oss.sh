@@ -42,3 +42,7 @@ get "$d/linux-7.0/arch/arm64/kernel/syscall.c" "https://git.kernel.org/pub/scm/l
 for f in net/ipv4/tcp_input.c net/ipv4/tcp_timer.c include/net/tcp.h; do
   get "$d/linux-7.0/$f" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/$f?h=v7.0"
 done
+# nginx 1.26.3（p12 の要求の解析と、Content-Length と Transfer-Encoding の確かめ）
+for f in src/http/ngx_http_parse.c src/http/ngx_http_request.c; do
+  get "$d/nginx-1.26.3/$f" "https://raw.githubusercontent.com/nginx/nginx/release-1.26.3/$f"
+done

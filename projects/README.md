@@ -58,7 +58,7 @@ pNN-name/
 | [p09-minishell](p09-minishell/SUBJECT.md) | p07、02 | 解答あり 23/23（入門: `docs/minishell_basics.md`） |
 | [p10-philosophers](p10-philosophers/SUBJECT.md) | 03 | 解答あり 17/17（入門: `docs/philo_basics.md`） |
 | [p11-container](p11-container/SUBJECT.md) | 02（namespace・cgroups） | 解答あり 12/12（入門: `docs/container_basics.md`。lab-priv の root で） |
-| [p12-webserv](p12-webserv/SUBJECT.md) | 04 | 仕様の概要のみ |
+| [p12-webserv](p12-webserv/SUBJECT.md) | 04（p29、p26 の後） | 解答あり 単体 61・サーバー 36（入門: `docs/webserv_basics.md`） |
 | [p13-packet_parser](p13-packet_parser/SUBJECT.md) | 04 | 仕様の概要のみ |
 | [p14-raytracer](p14-raytracer/SUBJECT.md) | 00-2 | 仕様の概要のみ（任意） |
 | [p15-strace](p15-strace/SUBJECT.md) | 02 | 解答あり 10/10（入門: `docs/strace_basics.md`） |
@@ -143,6 +143,7 @@ GPT による評価（`docs/prompts/curriculum_review.md` で依頼。採否は 
 | p07-pipex・p09-minishell | dash の pipe とリダイレクト |
 | p25-thread_pool・p27-go_workers | Go のランタイム（`runtime/proc.go`） |
 | p29-cs144 | Linux の TCP（`net/ipv4/tcp_input.c`）を tcpdump と合わせて |
+| p12-webserv | nginx の要求の解析（`ngx_http_parse.c`・`ngx_http_request.c`） |
 | p30〜p32 | bbolt か SQLite |
 | p36-raft | etcd の raft |
 
