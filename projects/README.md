@@ -49,7 +49,7 @@ pNN-name/
 |---|---|---|
 | [p01-libft](p01-libft/SUBJECT.md) | 00、01-1・01-2 | 解答あり（入門: `docs/memory_basics.md`） |
 | [p02-ft_printf](p02-ft_printf/SUBJECT.md) | p01 | 解答あり（入門: `docs/varargs_basics.md`） |
-| [p03-get_next_line](p03-get_next_line/SUBJECT.md) | p01、02-1 | 仕様・テストあり |
+| [p03-get_next_line](p03-get_next_line/SUBJECT.md) | p01、02-1 | 解答あり（入門: `docs/read_basics.md`） |
 | [p04-hexdump](p04-hexdump/SUBJECT.md) | p01、00-1、00-5 | 仕様・テストあり |
 | [p05-push_swap](p05-push_swap/SUBJECT.md) | p01、01-4 | 仕様・テストあり |
 | [p06-malloc](p06-malloc/SUBJECT.md) | p01、01-7、00-5 | 仕様・テストあり |

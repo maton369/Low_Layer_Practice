@@ -7,7 +7,7 @@ INC      := -Iinclude -I$(LIBFT)/include
 LIBFTSRC := $(wildcard $(LIBFT)/src/*.c)
 SIZES    := 1 3 42 10000000
 
-.PHONY: all test validate clean
+.PHONY: all test validate examples clean
 all:
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(INC) -c $(SRCS)
@@ -25,6 +25,12 @@ validate:
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(SAN) $(INC) -o build/v_starter tests/test_gnl.c tests/reference/starter/*.c
 	@if ./build/v_starter > build/v_starter.log 2>&1; then echo "validate: NG（スターターでテストが通った）"; exit 1; else echo "validate: スターターではテストが失敗する: OK"; fi
+
+# docs/read_basics.md の実行例。
+examples: build/reads
+build/reads: examples/reads.c
+	@mkdir -p build
+	$(CC) $(CFLAGS) $< -o $@
 
 clean:
 	rm -rf build *.o
