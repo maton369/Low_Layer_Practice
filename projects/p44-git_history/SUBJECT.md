@@ -1,27 +1,38 @@
-# p44-git_history: 変更の理由を履歴から調べる（概要）
+# p44-git_history: 変更の理由を履歴から調べる
 
-2026-12-18 の外部の評価（GPT。`docs/adr/0002-curriculum-review.md`）で「早くから入れるべき」「足りない」とされた分野を、projects の形で足した課題。**状態: 概要のみ。前提の課題を終えたときに、仕様・前提の資料・実演を作る。**
+2026-12-18 の外部の評価（`docs/adr/0002-curriculum-review.md`）で「早くから入れるべき」とされた分野を、projects の形で足した課題。学習の順番は p08 の次（`projects/README.md`）。
 
-**公開の条件**: 独自の課題なので、解答・実演も公開する。
+**状態: 実演あり**。エージェントが実演し、学習者は `docs/git_history.md` を読む。
 
 ## 目的
 
-実際の OSS のリポジトリで、ある行がいつ・なぜ変わったか（git blame・log -S・log -L）、どのコミットで性能や動作が変わったか（git bisect）を調べる。
+コードだけでは分からない「なぜこう書いてあるか」を、git の履歴（コミットと、その説明・差分）から見つけられるようにする。どのコミットで動きが変わったかを、二分探索で特定できるようにする。10（OSS 開発）と 08（性能の悪化の調査）の前提。
 
-## 前提と言語
+## 前提
 
-- 前提: p08（番号ではなく `projects/README.md` の「学習の順番」に従う）
-- 言語・道具: —
+- git の基本（commit・log・diff）、p07-pipex（dash の evalpipe を読んだ）
 
-## 範囲（予定）
+## 内容
 
-blame・log -S/-G/-L・show・bisect（run で自動化）。題材は Go の標準ライブラリか p01〜p04 の履歴。
+| 節 | 実演 | 題材 |
+|---|---|---|
+| 1 | `git blame` と、境界のコミット（`^`） | dash の evalpipe |
+| 2 | `git log -L`（行の範囲の履歴）と、関数名で指定する方法の落とし穴 | dash の evalpipe・evalcommand |
+| 3 | `git log -S`・`-G`（文字列が入った・消えたコミット） | dash の vfork |
+| 4 | このリポジトリで、直した理由を見つける | p01 の Makefile |
+| 5 | `git bisect run`（どのコミットで壊れたか） | 練習用に作ったリポジトリ |
 
-## 実演の計画
+## 実行
 
-わざと入れた性能の悪化を bisect で特定する。ある関数の設計の理由を、コミットと Issue から説明する。
+```sh
+docker compose run --rm lab bash scripts/fetch_oss.sh            # dash のリポジトリを labs/oss/dash.git に取得
+docker compose run --rm lab bash projects/p44-git_history/demo/run_demo.sh
+```
 
-## 説明できるか（予定）
+## 説明できるか
 
-1. log -S と log -G の違いは何か
-2. bisect で「良い」「悪い」を自動で判定させるには、何を用意するか
+1. blame の `^` は何を意味するか。そのとき、その行が本当に書かれたのはいつか分かるか
+2. blame で見えるコミットと、`log -L` で見えるコミットの数が違うのはなぜか
+3. `log -S` と `log -G` の違いは何か
+4. 40 コミットの bisect が約 5 回の判定で終わるのはなぜか。判定の終了コード 125 は何のためにあるか
+5. 性能の悪化を bisect で探すとき、判定のばらつきにどう対処するか

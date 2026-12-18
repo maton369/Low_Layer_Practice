@@ -25,7 +25,8 @@
    - p05-push_swap の解答を書いた（7 ファイル、18/18、validate OK。5 個以下は全順列で確認、100 個 最大 625・500 個 最大 4512）。
    - p06-malloc の解答を書いた（5 ファイル、395879/395879、ls・sort・sed・awk OK、validate OK）。計測で glibc の約 500 倍遅いと分かり、perf で原因を特定して約 4 倍改善（残りは空きのリストがないこと。発展）。
    - p07-pipex の解答を書いた（5 ファイル、発展を含め 14/14、validate OK）。strace -f で bash と比較、xv6 の sh.c と dash の evalpipe を読んだ。未解決: cat big.txt | head -n 1 で cat が SIGPIPE にならない理由。
-   - p08-minitalk の解答を書いた（3 ファイル、10/10、validate OK）。応答なしでビットを失う観測、1 ビット 4.5 µs、kernel/signal.c の legacy_queue を読んだ。次は p44-git_history（学習の順番）
+   - p08-minitalk の解答を書いた（3 ファイル、10/10、validate OK）。応答なしでビットを失う観測、1 ビット 4.5 µs、kernel/signal.c の legacy_queue を読んだ。
+   - p44-git_history を作った（dash の履歴で blame・log -L・log -S、このリポジトリの履歴、bisect run）。log -L の関数名の指定が dash では範囲を取り違える（2 対 33 コミット）と分かった。次は p17-xv6_syscall（02-2。解答は labs/ のみ）
 4. 02-2 以降のモジュールも projects の課題（p17〜p47）として進める（2026-12-18 の学習者の指示）。順番は `projects/README.md` の「学習の順番」。p08 の次は p44、その次が p17（xv6 の syscall lab。解答は labs/ のみ）
 5. p09〜p16 のテストとスターターは、前提のモジュールに着いたときに作る（`projects/README.md` の一覧）
 

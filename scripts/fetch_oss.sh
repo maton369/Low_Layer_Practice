@@ -24,3 +24,5 @@ get "$d/dash-0.5.12/src/eval.c" "https://git.kernel.org/pub/scm/utils/dash/dash.
 find "$d" -type f \( -name '*.c' -o -name '*.S' \) -exec wc -l {} +
 # Linux 7.0（この環境のカーネル 7.0.14-linuxkit に近い版。p08 の実物を読む）
 get "$d/linux-7.0/kernel/signal.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/kernel/signal.c?h=v7.0"
+# dash のリポジトリ全体（p44 の履歴の調査。約 1.2 MB）
+[ -d "$d/dash.git" ] || git clone -q https://git.kernel.org/pub/scm/utils/dash/dash.git "$d/dash.git"
