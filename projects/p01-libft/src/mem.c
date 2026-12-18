@@ -1,5 +1,6 @@
 // p01-libft: メモリの関数。契約は include/libft.h、仕様は SUBJECT.md。
 // メモリ・番地・ポインタの前提は docs/memory_basics.md（図と実際の番地の表示）。
+// 各関数の最初の `unsigned char *p = s;` と `unsigned char v = (unsigned char)c;` の意味は docs/memory_basics.md の 8 節。
 //
 // どの関数も void * を unsigned char * として 1 バイトずつ扱う。
 // unsigned char は値の表現にパディングビットがなく、どんなオブジェクトのバイトも読み書きしてよい型（C17 6.2.6.1）。

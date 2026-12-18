@@ -44,5 +44,18 @@ int main(void) {
   memcpy(buf, "abcd", 4);
   memmove(buf + 2, buf, 4);
   dump("\n6. buf = \"abcd..\" にして memmove(buf + 2, buf, 4) の後", buf, 6);
+
+  // 7. mem.c の最初の 2 行: void * を unsigned char * に入れても番地は同じ。int を unsigned char にすると下位 8 ビットだけ残る
+  void *s = buf;
+  unsigned char *q8 = s;
+  printf("\n7. void *s = buf; unsigned char *p = s;\n");
+  printf("  s = %p、p = %p（同じ番地。コピーされるのは番地だけ）\n", s, (void *)q8);
+  int cs[] = {'A', 0x141, -1, 255, 256};
+  for (size_t i = 0; i < sizeof cs / sizeof *cs; i++) {
+    int c = cs[i];
+    unsigned char v = (unsigned char)c;
+    dump("", (const unsigned char *)&c, sizeof c);
+    printf("  ↑ int c = %d（0x%x）の 4 バイト → (unsigned char)c = %u（0x%02x）\n", c, (unsigned)c, v, v);
+  }
   return 0;
 }
