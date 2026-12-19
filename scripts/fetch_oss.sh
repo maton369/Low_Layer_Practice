@@ -117,3 +117,19 @@ sparse "$d/containerd-2.4.2" containerd/containerd v2.4.2 cmd/containerd-shim-ru
 sparse "$d/moby-29.9.2" moby/moby docker-v29.9.2 daemon/internal/libcontainerd/remote/client.go daemon/oci_linux.go \
   daemon/server/router/container/container_routes.go daemon/start.go daemon/start_linux.go \
   vendor/github.com/containerd/containerd/v2/client/container.go vendor/github.com/containerd/containerd/v2/client/task.go
+
+# v04（競合・TOCTOU）の一次情報: アドバイザリ（GitHub の API）と修正のコミット、修正の前の Linux mm/gup.c、v7.3 の mm/gup.c
+for a in moby/moby:GHSA-vfmq-r373-x89f opencontainers/runc:GHSA-xvf6-j2xc-68w3; do
+  get "$d/v04/${a#*:}.json" "https://api.github.com/repos/${a%%:*}/security-advisories/${a#*:}"
+done
+get "$d/v04/cve-2016-5195.json" "https://cveawg.mitre.org/api/cve/CVE-2016-5195"
+for c in 19be0eaffa3ac7d8eb6784ad9bdbc7d67ed8e619 5535be3099717646781ce1540cf725965d680e7b; do
+  get "$d/v04/linux-${c:0:8}.patch" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/patch/?id=$c"
+done
+get "$d/v04/gup-v4.8.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/mm/gup.c?h=v4.8"
+get "$d/linux-7.3/mm/gup.c" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/mm/gup.c?h=v7.3"
+for c in 9841abe410a8 e17039638ff3; do get "$d/v04/moby-$c.patch" "https://github.com/moby/moby/commit/$c.patch"; done
+for c in 710aeefbd83ebf827a2fbaeead933964789da16b a6bd3b4494504227c4419728128ccf3e9eb5dce2; do
+  get "$d/v04/runc-${c:0:8}.patch" "https://github.com/opencontainers/runc/commit/$c.patch"
+done
+git -C "$d/moby-29.9.2" sparse-checkout add /daemon/containerfs_linux.go
