@@ -133,3 +133,21 @@ for c in 710aeefbd83ebf827a2fbaeead933964789da16b a6bd3b4494504227c4419728128ccf
   get "$d/v04/runc-${c:0:8}.patch" "https://github.com/opencontainers/runc/commit/$c.patch"
 done
 git -C "$d/moby-29.9.2" sparse-checkout add /daemon/containerfs_linux.go
+
+# v09（サンドボックスの脱出）の一次情報
+for g in GHSA-xr7r-f8xq-vfvv GHSA-g2c3-j8g3-7gpw; do
+  get "$d/v09/$g.json" "https://api.github.com/repos/opencontainers/runc/security-advisories/$g"
+done
+get "$d/v09/cve-2022-0847.json" "https://cveawg.mitre.org/api/cve/CVE-2022-0847"
+for c in 9d2231c5d74e13b2a0546fee6737ee4446017903 f6dd975583bd8ce088400648fd9819e4691c8958; do
+  get "$d/v09/linux-${c:0:8}.patch" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/patch/?id=$c"
+done
+for v in v5.16 v7.3; do for f in fs/pipe.c lib/iov_iter.c; do
+  get "$d/v09/$v-$(basename $f)" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/$f?h=$v"
+done; done
+for c in bc7676c5f96a 506552a88bd3455e80a9b3829568e94ec0160309 0994249a5ec4e363bfcf9af58a87a722e9a3a31b \
+         fbe3eed1e568a376f371d2ced1b4ac16b7d7adde 284ba3057e428f8d6c7afcc3b0ac752e525957df \
+         b6633f48a8c970433737b9be5bfe4f25d58a5aa7 683ad2ff3b01fb142ece7a8b3829de17150cf688 e9665f4d606b64bf9c4652ab2510da368bfbd951; do
+  get "$d/v09/runc-${c:0:8}.patch" "https://github.com/opencontainers/runc/commit/$c.patch"
+done
+git -C "$d/runc-1.5.2" sparse-checkout add /libcontainer/exeseal/
