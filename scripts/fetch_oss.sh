@@ -81,3 +81,13 @@ done
 # etcd 3.6.0（p37 の要求ごとに待つ口と、ログに通さない読み取り）
 get "$d/etcd-3.6.0/wait.go" "https://raw.githubusercontent.com/etcd-io/etcd/v3.6.0/pkg/wait/wait.go"
 get "$d/etcd-3.6.0/v3_server.go" "https://raw.githubusercontent.com/etcd-io/etcd/v3.6.0/server/etcdserver/v3_server.go"
+
+# curl のアドバイザリと、CVE-2026-111951 の修正の前のソース（v00 の実例）
+get "$d/curl-advisories/vuln.json" "https://curl.se/docs/vuln.json"
+get "$d/curl-advisories/CVE-2026-111951.html" "https://curl.se/docs/CVE-2026-111951.html"
+for c in 631ed306872956f86617df9b5664614e8a2dee54 e78f2cfe56c39a6c32191c207aae683de0e9a042; do
+  get "$d/curl-advisories/$c.patch" "https://github.com/curl/curl/commit/$c.patch"
+done
+for f in tool_cb_hdr.c tool_cb_wrt.c; do
+  get "$d/curl-advisories/pre_$f" "https://raw.githubusercontent.com/curl/curl/f394995057d218ced00d8726763c2dcca01431db/src/$f"
+done

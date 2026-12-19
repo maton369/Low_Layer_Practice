@@ -97,12 +97,12 @@ pNN-name/
 
 ## 実物の読解（r 系列）と脆弱性の解析（v 系列）（計画のみ、2026-12-19）
 
-実際に使われているソフトウェアの実装を読む課題（r01〜r51）と、実際の脆弱性を修正のコミットから読む課題（v00〜v12）。**計画のみ。学習者が実装の開始を指示するまで、教材は作らない。** 各課題の詳細・共通の仕様・時間の見積もりは `docs/CURRICULUM.md` §8、決定の理由は `docs/adr/0003-oss-and-vulnerability-reading.md`。
+実際に使われているソフトウェアの実装を読む課題（r01〜r51）と、実際の脆弱性を修正のコミットから読む課題（v00〜v12）。**2026-12-19 に学習者の指示で、必修の読解を v00 から始めた。** 作った課題: [v00-vuln_method](v00-vuln_method/SUBJECT.md)（実演あり）。ほかは計画のみ。 各課題の詳細・共通の仕様・時間の見積もりは `docs/CURRICULUM.md` §8、決定の理由は `docs/adr/0003-oss-and-vulnerability-reading.md`。
 
 | 区分 | 課題 | 状態 |
 |---|---|---|
 | 必修（S）読解 | r01 Linux カーネル、r02 コンテナの連鎖（Docker・containerd・runc）、r03 Go のランタイム、r04 libuv と Node.js、r05 V8、r06 Git、r07 PostgreSQL | 計画のみ |
-| 必修（S）脆弱性 | v00 進め方、v01 空間のメモリ、v02 時間のメモリ（UAF）、v03 整数、v04 競合・TOCTOU、v05 パス・symlink、v06 プロトコルの解釈、v07 資源の枯渇、v08 JS の生態系、v09 サンドボックスの脱出、v10 サプライチェーン、v11 DB・ミドルウェア、v12 最近の脆弱性の追跡 | 計画のみ |
+| 必修（S）脆弱性 | v00 進め方、v01 空間のメモリ、v02 時間のメモリ（UAF）、v03 整数、v04 競合・TOCTOU、v05 パス・symlink、v06 プロトコルの解釈、v07 資源の枯渇、v08 JS の生態系、v09 サンドボックスの脱出、v10 サプライチェーン、v11 DB・ミドルウェア、v12 最近の脆弱性の追跡 | v00 実演あり、ほかは計画のみ |
 | 発展（A） | r08 NGINX・Caddy、r09 curl、r10 OpenSSL・OpenSSH、r11 Redis、r12 etcd、r13 Kubernetes、r14 パッケージマネージャー、r15 TypeScript、r16 Vite・esbuild・SWC・Next.js、r17 WebRTC、r18 Chromium | 計画のみ |
 | 発展（B） | r19〜r40（SQLite、Kafka・RabbitMQ、Prometheus、Bun・Deno、CPython、PHP、JVM、rustc、LLVM、Make 類、デバッガ、エディター・LSP、FFmpeg、動画の配信、ファイルの同期、共同編集、チャット、E2E 暗号、検索、パスワードの管理、Wireshark、Sentry） | 計画のみ |
 | 任意（C） | r41〜r51（端末、OBS・Audacity、圧縮、BitTorrent、PDF、画像・3D・CAD、地図、写真、表計算、メール・カレンダー、業務のデータ） | 計画のみ |
