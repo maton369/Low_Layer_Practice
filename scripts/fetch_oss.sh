@@ -98,3 +98,22 @@ for f in arch/arm64/kernel/entry.S arch/arm64/kernel/entry-common.c arch/arm64/k
          fs/eventpoll.c kernel/fork.c mm/mmap.c mm/memory.c kernel/sched/fair.c kernel/sched/core.c; do
   get "$d/linux-7.3/$f" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/$f?h=v7.3"
 done
+
+# Docker Engine 29.9.2・containerd v2.4.2・runc 1.5.2（r02。Docker Desktop で動いている版。部分の clone で読むファイルだけ）
+sparse() {  # sparse <保存先> <リポジトリ> <タグ> <ファイル>...
+  local dir=$1 repo=$2 tag=$3; shift 3
+  [ -d "$dir" ] || git clone -q --depth 1 --filter=blob:none --sparse --branch "$tag" "https://github.com/$repo.git" "$dir"
+  git -C "$dir" sparse-checkout set --no-cone "${@/#//}"
+}
+sparse "$d/runc-1.5.2" opencontainers/runc v1.5.2 create.go start.go run.go init.go main.go utils_linux.go \
+  libcontainer/container_linux.go libcontainer/factory_linux.go libcontainer/init_linux.go libcontainer/nsenter/nsenter.go \
+  libcontainer/nsenter/nsexec.c libcontainer/process_linux.go libcontainer/rootfs_linux.go libcontainer/seccomp/seccomp_linux.go \
+  libcontainer/standard_init_linux.go
+sparse "$d/containerd-2.4.2" containerd/containerd v2.4.2 cmd/containerd-shim-runc-v2/main.go \
+  cmd/containerd-shim-runc-v2/manager/manager_linux.go cmd/containerd-shim-runc-v2/process/init.go \
+  cmd/containerd-shim-runc-v2/runc/container.go cmd/containerd-shim-runc-v2/task/service.go core/runtime/v2/binary.go \
+  core/runtime/v2/shim.go core/runtime/v2/shim_manager.go core/runtime/v2/task_manager.go pkg/shim/shim.go pkg/shim/shim_linux.go \
+  plugins/services/tasks/local.go vendor/github.com/containerd/go-runc/runc.go
+sparse "$d/moby-29.9.2" moby/moby docker-v29.9.2 daemon/internal/libcontainerd/remote/client.go daemon/oci_linux.go \
+  daemon/server/router/container/container_routes.go daemon/start.go daemon/start_linux.go \
+  vendor/github.com/containerd/containerd/v2/client/container.go vendor/github.com/containerd/containerd/v2/client/task.go
