@@ -91,3 +91,10 @@ done
 for f in tool_cb_hdr.c tool_cb_wrt.c; do
   get "$d/curl-advisories/pre_$f" "https://raw.githubusercontent.com/curl/curl/f394995057d218ced00d8726763c2dcca01431db/src/$f"
 done
+
+# Linux v7.3（r01 の 4 つの経路。必要なファイルだけ）
+for f in arch/arm64/kernel/entry.S arch/arm64/kernel/entry-common.c arch/arm64/kernel/syscall.c arch/arm64/mm/fault.c \
+         fs/read_write.c mm/filemap.c mm/readahead.c fs/overlayfs/file.c fs/ext4/file.c fs/ext4/readpage.c \
+         fs/eventpoll.c kernel/fork.c mm/mmap.c mm/memory.c kernel/sched/fair.c kernel/sched/core.c; do
+  get "$d/linux-7.3/$f" "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/$f?h=v7.3"
+done
