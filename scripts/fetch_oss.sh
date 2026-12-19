@@ -68,3 +68,7 @@ get "$d/badger-4.5.0/txn.go" "https://raw.githubusercontent.com/dgraph-io/badger
 for f in src/backend/storage/lmgr/deadlock.c src/backend/storage/lmgr/proc.c; do
   get "$d/postgresql-17.11/$f" "https://raw.githubusercontent.com/postgres/postgres/REL_17_11/$f"
 done
+# porcupine 1.0.3（p35 の線形化可能性の検査）
+for f in checker.go model.go; do
+  get "$d/porcupine-1.0.3/$f" "https://raw.githubusercontent.com/anishathalye/porcupine/v1.0.3/$f"
+done

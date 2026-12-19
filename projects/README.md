@@ -81,7 +81,7 @@ pNN-name/
 | [p32-mvcc](p32-mvcc/SUBJECT.md) | 05（p31 の後） | 解答あり（入門: `docs/mvcc_basics.md`） |
 | [p33-bustub](p33-bustub/SUBJECT.md) | 05（p28、p32 の後） | 保留（P3・P4 は P1・P2 の上で動き、P1・P2 はエージェント不可。学習者が P1・P2 を書いたら再開） |
 | [p34-mapreduce](p34-mapreduce/SUBJECT.md) | 07（p27 の後） | 完了 7/7（入門: `docs/mapreduce_basics.md`。解答は labs/ のみ） |
-| [p35-kv_server](p35-kv_server/SUBJECT.md) | 07（p34 の後） | 概要のみ。解答: 非公開 |
+| [p35-kv_server](p35-kv_server/SUBJECT.md) | 07（p34 の後） | 完了 KV 4・錠 6（入門: `docs/kv_server_basics.md`。解答は labs/ のみ） |
 | [p36-raft](p36-raft/SUBJECT.md) | 07（p35 の後） | 概要のみ。解答: 非公開 |
 | [p37-kv_raft](p37-kv_raft/SUBJECT.md) | 07（p36 の後） | 概要のみ。解答: 非公開 |
 | [p38-observability](p38-observability/SUBJECT.md) | 08（p12、p26 の後） | 概要のみ。解答: 公開 |
@@ -169,6 +169,7 @@ GPT による評価（`docs/prompts/curriculum_review.md` で依頼。採否は 
 | p32-mvcc | Badger の `txn.go`（読んだキーの衝突の確かめ） |
 | p46-db_ops | PostgreSQL の `proc.c`（CheckDeadLock: 見つけた側が自分を止める） |
 | p34-mapreduce | MapReduce の論文（OSDI 2004）の 3.3 節・3.6 節 |
+| p35-kv_server | porcupine の `checker.go`（線形化可能性の探し方） |
 | p36-raft | etcd の raft |
 
 課題の重点（費用に対する効果から、短くしてよいもの）:
