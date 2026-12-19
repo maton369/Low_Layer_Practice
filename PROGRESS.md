@@ -53,7 +53,8 @@
    - p46-db_ops を作った（PostgreSQL 17.11、手元にあった postgres:17-alpine を --memory 1g --cpus 2 で 1 つだけ。実演 6 節・14 の確かめ・入門、すべて公開）。make test を 3 回全部通過。インデックスで 11.6 → 0.13 ms、使われない 3 つ（列に計算・95% の行・関数）、古い統計の見積もり 1 行対実際 20 万行、デッドロックは後から待った B が止まる（proc.c の CheckDeadLock で確かめた）、READ COMMITTED のロスト更新 110 と REPEATABLE READ の直列化の失敗、SERIALIZABLE で書き込みスキューを防ぐ、1 回の pg_dump は表をまたいで一貫（表ごとは 51 ずれる）、ALTER の錠の待ち行列で普通の SELECT が 1408 ms 止まり lock_timeout で 3 ms、DEFAULT random() は表を書き直す、N+1 は 201 文 41 ms 対 1 文 15 ms を観測。途中で、int のあふれ・PID 1 の sh の wait・弱いバックアップの確かめ・grep で失敗を見逃す make test を直した。
    - p33-bustub は保留（2026-12-19 の学習者の決定）。labs/bustub（820bcaf）で、表がバッファプール（P1）を通して読み書きし、P1・P2 がスターターで UNIMPLEMENTED と確かめた。P3・P4 は P1・P2 なしでは動かず、P1・P2 はエージェント不可。学習者が P1・P2 を書いたら再開。05 はこれで区切り。
    - p34-mapreduce 完了（6.5840 Spring 2026 の Lab 1。課題のテスト 7 つが -race 付きで 3 回とも通過。解答は labs/6.5840 のローカルのコミット 9bccc4b、push しない）。AI ツールは禁止ではない（提出したコードを説明できること）と general.html で確かめ SOURCES に記録。誤りを入れた 3 版: 配り直さない版は終わらず、reduce を待たない版は TestWc で失敗、rename を使わない版はテストが通ってしまった（テストは書き込みの重なりをほとんど作らない。rename の効き目は論文と POSIX の約束に頼っている）。論文の 3.3 節・3.6 節を pdftotext で読んだ。
-   - p35-kv_server 完了（6.5840 の Lab 2。KV 4・錠 6 のテストが -race 付きで 3 回とも通過。解答は labs/6.5840 のローカルのコミット d7e8135、push しない）。テストはサーバーを別のプロセス（main/kvsrv1d）で起動するので make kvsrv1・make lock1 で動かす（go test だけでは 10 分止まった）。誤りを入れた 4 版はすべて見つかった（ErrMaybe にしない・版を確かめない・錠が読み直さない・mu を取らない）。確かめの道具が timeout の後に残ったプロセスで約 4 時間止まり、出力をファイルに書いて残りを片付ける形に直した。porcupine の checkSingle（バックトラックと cache）を読んだ。2026-12-19 に r・v 系列の計画を追加（docs/CURRICULUM.md §8、ADR 0003）。次は p36-raft か、計画の必修の読解（決めるのは学習者）
+   - p35-kv_server 完了（6.5840 の Lab 2。KV 4・錠 6 のテストが -race 付きで 3 回とも通過。解答は labs/6.5840 のローカルのコミット d7e8135、push しない）。テストはサーバーを別のプロセス（main/kvsrv1d）で起動するので make kvsrv1・make lock1 で動かす（go test だけでは 10 分止まった）。誤りを入れた 4 版はすべて見つかった（ErrMaybe にしない・版を確かめない・錠が読み直さない・mu を取らない）。確かめの道具が timeout の後に残ったプロセスで約 4 時間止まり、出力をファイルに書いて残りを片付ける形に直した。porcupine の checkSingle（バックトラックと cache）を読んだ。2026-12-19 に r・v 系列の計画を追加（docs/CURRICULUM.md §8、ADR 0003）。p36-raft に進んだ（学習者の選択）
+   - p36-raft 完了（6.5840 の Lab 3、3A〜3D。課題の 28 のテストが -race 付きで 3 回とも通過、全体で約 400 秒。解答は labs/6.5840 のローカルのコミット c3ced4f、push しない）。TestCount3B が最初に失敗した（commit のたびに送り直して RPC 48 回、上限 42）。Makefile が RUN を引用符で囲まないので、-run の | はパイプになる（3[AB] と書く）。誤りを入れた 5 版: 選挙の制限なし・保存なしは見つかり、1 票の決まりなしは 3A では見つからず 3C で見つかった。Figure 8 の決まりなし（3C を 2 回）と 1 つずつ戻る版は見つからなかった。最初の確かめでは、コンパイルできない版を「見つかった」と数えていたので、ビルドの失敗を分けて判定するよう直した。etcd の raft 3.6.0 の maybeCommit・findConflictByTerm を読んだ。次は p37-kv_raft か、計画の必修の読解（決めるのは学習者）
 4. 02-2 以降のモジュールも projects の課題（p17〜p47）として進める（2026-12-18 の学習者の指示）。順番は `projects/README.md` の「学習の順番」。p08 の次は p44、その次が p17（xv6 の syscall lab。解答は labs/ のみ）
 5. p09〜p16 のテストとスターターは、前提のモジュールに着いたときに作る（`projects/README.md` の一覧）
 
@@ -65,6 +66,7 @@
 
 ## 未解決の疑問
 
+- p36: 「Figure 8 の決まりを外した版」を課題のテストは見つけなかった（3C を 2 回）。Figure 8 の順（前の term のエントリを過半数に複製 → commit 直後にリーダーが落ちる → 持たないピアが選ばれて上書き）を狙って起こすテストを書けば見つかるか、未確認（`projects/p36-raft/docs/raft_basics.md` 6 節）
 - p29: Linux の SYN の送り直しで、1 秒の間隔が tcp_syn_linear_timeouts（4）より 1 回多い 5 回続き、tcp_syn_retries（6）より 1 回多い 7 回送り直した。total_rto を数える時点と retransmits_timed_out の判定は未読（`projects/p29-cs144/docs/tcp_basics.md` 5 節）
 
 - この環境（M4 上の Docker VM）のキャッシュラインは 64 か 128 か。偽共有は 64 バイト単位、stride の曲がり角は 128 バイトで、どちらの説でも説明できない観測が残った（`00_computer_systems/00-4_walkthrough.md` §3）。ネイティブ環境のハードウェアカウンタがあれば確かめられる

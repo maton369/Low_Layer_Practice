@@ -72,3 +72,8 @@ done
 for f in checker.go model.go; do
   get "$d/porcupine-1.0.3/$f" "https://raw.githubusercontent.com/anishathalye/porcupine/v1.0.3/$f"
 done
+
+# etcd の raft 3.6.0（p36 の commit の決まりと食い違いの手がかり）
+for f in raft.go log.go; do
+  get "$d/etcd-raft-3.6.0/$f" "https://raw.githubusercontent.com/etcd-io/raft/v3.6.0/$f"
+done

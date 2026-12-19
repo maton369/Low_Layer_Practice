@@ -82,7 +82,7 @@ pNN-name/
 | [p33-bustub](p33-bustub/SUBJECT.md) | 05（p28、p32 の後） | 保留（P3・P4 は P1・P2 の上で動き、P1・P2 はエージェント不可。学習者が P1・P2 を書いたら再開） |
 | [p34-mapreduce](p34-mapreduce/SUBJECT.md) | 07（p27 の後） | 完了 7/7（入門: `docs/mapreduce_basics.md`。解答は labs/ のみ） |
 | [p35-kv_server](p35-kv_server/SUBJECT.md) | 07（p34 の後） | 完了 KV 4・錠 6（入門: `docs/kv_server_basics.md`。解答は labs/ のみ） |
-| [p36-raft](p36-raft/SUBJECT.md) | 07（p35 の後） | 概要のみ。解答: 非公開 |
+| [p36-raft](p36-raft/SUBJECT.md) | 07（p35 の後） | 完了 28 テスト（入門: `docs/raft_basics.md`。解答は labs/ のみ） |
 | [p37-kv_raft](p37-kv_raft/SUBJECT.md) | 07（p36 の後） | 概要のみ。解答: 非公開 |
 | [p38-observability](p38-observability/SUBJECT.md) | 08（p12、p26 の後） | 概要のみ。解答: 公開 |
 | [p39-incident](p39-incident/SUBJECT.md) | 08（p38 の後） | 概要のみ。解答: 公開 |
