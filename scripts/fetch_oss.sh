@@ -151,3 +151,12 @@ for c in bc7676c5f96a 506552a88bd3455e80a9b3829568e94ec0160309 0994249a5ec4e363b
   get "$d/v09/runc-${c:0:8}.patch" "https://github.com/opencontainers/runc/commit/$c.patch"
 done
 git -C "$d/runc-1.5.2" sparse-checkout add /libcontainer/exeseal/
+
+# Go 1.27.5 のランタイム（r03。コンテナの GOROOT から写す。取得はしない）
+mkdir -p "$d/go-1.27.5/src/runtime" "$d/go-1.27.5/src/internal/runtime"
+for f in proc.go runtime2.go netpoll.go netpoll_epoll.go mgc.go mgcmark.go mgcpacer.go mbarrier.go mwbbuf.go preempt.go \
+         signal_unix.go os_linux.go chan.go stack.go asm_arm64.s sys_linux_arm64.s lock_futex.go extern.go; do
+  cp "$(go env GOROOT)/src/runtime/$f" "$d/go-1.27.5/src/runtime/"
+done
+cp -r "$(go env GOROOT)/src/internal/runtime/maps" "$d/go-1.27.5/src/internal/runtime/"
+cp "$(go env GOROOT)/VERSION" "$d/go-1.27.5/"
