@@ -95,6 +95,18 @@ pNN-name/
 | [p46-db_ops](p46-db_ops/SUBJECT.md) | 05（p32 の後） | 実演あり 14 の確かめ（入門: `docs/db_ops_basics.md`） |
 | [p47-k8s_basics](p47-k8s_basics/SUBJECT.md) | 08（中優先・任意）（p11、p38 の後） | 概要のみ。解答・実演: 公開 |
 
+## 実物の読解（r 系列）と脆弱性の解析（v 系列）（計画のみ、2026-12-19）
+
+実際に使われているソフトウェアの実装を読む課題（r01〜r51）と、実際の脆弱性を修正のコミットから読む課題（v00〜v12）。**計画のみ。学習者が実装の開始を指示するまで、教材は作らない。** 各課題の詳細・共通の仕様・時間の見積もりは `docs/CURRICULUM.md` §8、決定の理由は `docs/adr/0003-oss-and-vulnerability-reading.md`。
+
+| 区分 | 課題 | 状態 |
+|---|---|---|
+| 必修（S）読解 | r01 Linux カーネル、r02 コンテナの連鎖（Docker・containerd・runc）、r03 Go のランタイム、r04 libuv と Node.js、r05 V8、r06 Git、r07 PostgreSQL | 計画のみ |
+| 必修（S）脆弱性 | v00 進め方、v01 空間のメモリ、v02 時間のメモリ（UAF）、v03 整数、v04 競合・TOCTOU、v05 パス・symlink、v06 プロトコルの解釈、v07 資源の枯渇、v08 JS の生態系、v09 サンドボックスの脱出、v10 サプライチェーン、v11 DB・ミドルウェア、v12 最近の脆弱性の追跡 | 計画のみ |
+| 発展（A） | r08 NGINX・Caddy、r09 curl、r10 OpenSSL・OpenSSH、r11 Redis、r12 etcd、r13 Kubernetes、r14 パッケージマネージャー、r15 TypeScript、r16 Vite・esbuild・SWC・Next.js、r17 WebRTC、r18 Chromium | 計画のみ |
+| 発展（B） | r19〜r40（SQLite、Kafka・RabbitMQ、Prometheus、Bun・Deno、CPython、PHP、JVM、rustc、LLVM、Make 類、デバッガ、エディター・LSP、FFmpeg、動画の配信、ファイルの同期、共同編集、チャット、E2E 暗号、検索、パスワードの管理、Wireshark、Sentry） | 計画のみ |
+| 任意（C） | r41〜r51（端末、OBS・Audacity、圧縮、BitTorrent、PDF、画像・3D・CAD、地図、写真、表計算、メール・カレンダー、業務のデータ） | 計画のみ |
+
 ## 元のカリキュラムとの接続（2026-12-18 の学習者の指示）
 
 学習者は projects の形（仕様 → 前提の資料 → 各行のコメント付きの解答を読む）のほうが理解しやすいので、元のカリキュラム（`docs/CURRICULUM.md`）の 02-2 以降も、p17〜p42 の課題として進める。モジュールのディレクトリ（`00_computer_systems/` など）は、これまでの記録として残す。
@@ -118,6 +130,12 @@ pNN-name/
   09 安全性       p40
   10 OSS          p41
   任意            p14（00-2 の後）、p42（06）
+
+  r・v 系列の推奨（計画のみ。docs/CURRICULUM.md §8.5。決めるのは学習者）:
+  p35 の後に  v00 → r01 → r02 → v04 → v09 → r03 → r04 → v07 → r05 → v02 → v01 → v03 → v08
+              → r06 → v05 → v10 → r07 → v11 → v06
+  p36・p37 の後に  r12 → r13（A）
+  その後     既存の 08・09・10 の順番のまま。A・B・C は前提を満たしたものから
 ```
 
 ## 各課題に共通して足すもの（2026-12-18、外部の評価を受けて）
