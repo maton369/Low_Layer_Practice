@@ -97,7 +97,7 @@ pNN-name/
 
 ## 実物の読解（r 系列）と脆弱性の解析（v 系列）（計画のみ、2026-12-19）
 
-実際に使われているソフトウェアの実装を読む課題（r01〜r51）と、実際の脆弱性を修正のコミットから読む課題（v00〜v12）。**2026-12-19 に学習者の指示で、必修の読解を v00 から始めた。** 作った課題: [v00-vuln_method](v00-vuln_method/SUBJECT.md)・[r01-linux_paths](r01-linux_paths/SUBJECT.md)・[r02-container_chain](r02-container_chain/SUBJECT.md)・[v04-race_toctou](v04-race_toctou/SUBJECT.md)・[v09-sandbox_escape](v09-sandbox_escape/SUBJECT.md)・[r03-go_runtime](r03-go_runtime/SUBJECT.md)（実演あり）。ほかは計画のみ。 各課題の詳細・共通の仕様・時間の見積もりは `docs/CURRICULUM.md` §8、決定の理由は `docs/adr/0003-oss-and-vulnerability-reading.md`。
+実際に使われているソフトウェアの実装を読む課題（r01〜r51）と、実際の脆弱性を修正のコミットから読む課題（v00〜v12）。**2026-12-19 に学習者の指示で、必修の読解を v00 から始めた。** 作った課題: [v00-vuln_method](v00-vuln_method/SUBJECT.md)・[r01-linux_paths](r01-linux_paths/SUBJECT.md)・[r02-container_chain](r02-container_chain/SUBJECT.md)・[v04-race_toctou](v04-race_toctou/SUBJECT.md)・[v09-sandbox_escape](v09-sandbox_escape/SUBJECT.md)・[r03-go_runtime](r03-go_runtime/SUBJECT.md)・[r04-libuv_node](r04-libuv_node/SUBJECT.md)（実演あり）。ほかは計画のみ。 各課題の詳細・共通の仕様・時間の見積もりは `docs/CURRICULUM.md` §8、決定の理由は `docs/adr/0003-oss-and-vulnerability-reading.md`。
 
 | 区分 | 課題 | 状態 |
 |---|---|---|

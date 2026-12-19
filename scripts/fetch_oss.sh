@@ -160,3 +160,15 @@ for f in proc.go runtime2.go netpoll.go netpoll_epoll.go mgc.go mgcmark.go mgcpa
 done
 cp -r "$(go env GOROOT)/src/internal/runtime/maps" "$d/go-1.27.5/src/internal/runtime/"
 cp "$(go env GOROOT)/VERSION" "$d/go-1.27.5/"
+
+# Node.js v22.24.0 と、その deps/uv（libuv 1.51.0）（r04。手元の node:22-slim と同じ版。読むファイルだけ）
+for f in lib/fs.js lib/internal/fs/read/context.js lib/internal/fs/utils.js lib/net.js lib/_http_server.js \
+         lib/internal/process/task_queues.js lib/internal/timers.js lib/internal/streams/writable.js \
+         src/node_file.cc src/node_file-inl.h src/tcp_wrap.cc src/connection_wrap.cc src/stream_base.cc src/stream_wrap.cc \
+         src/node_http_parser.cc src/api/embed_helpers.cc src/node_task_queue.cc \
+         deps/uv/src/unix/core.c deps/uv/src/unix/linux.c deps/uv/src/threadpool.c deps/uv/src/unix/fs.c \
+         deps/uv/src/unix/tcp.c deps/uv/src/unix/stream.c deps/uv/src/timer.c deps/uv/include/uv/version.h; do
+  get "$d/node-22.24.0/$f" "https://raw.githubusercontent.com/nodejs/node/v22.24.0/$f"
+done
+# 観測に使う node の実行ファイル（ホストで。イメージは取得しない）:
+#   cid=$(docker create node:22-slim); docker cp $cid:/usr/local/bin/node labs/node22/node; docker rm $cid
