@@ -77,3 +77,7 @@ done
 for f in raft.go log.go; do
   get "$d/etcd-raft-3.6.0/$f" "https://raw.githubusercontent.com/etcd-io/raft/v3.6.0/$f"
 done
+
+# etcd 3.6.0（p37 の要求ごとに待つ口と、ログに通さない読み取り）
+get "$d/etcd-3.6.0/wait.go" "https://raw.githubusercontent.com/etcd-io/etcd/v3.6.0/pkg/wait/wait.go"
+get "$d/etcd-3.6.0/v3_server.go" "https://raw.githubusercontent.com/etcd-io/etcd/v3.6.0/server/etcdserver/v3_server.go"
