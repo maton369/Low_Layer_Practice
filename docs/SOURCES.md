@@ -32,6 +32,7 @@
 - Lab: 1 MapReduce、2 Key/Value server、3 Raft（3A〜3D）、4 KV Raft（4A、4B+C）、5 Sharded KV（5A、5B+C+D）
 - 言語: Go 1.22 以降（https://pdos.csail.mit.edu/6.824/labs/go.html）。課題コードは `git://g.csail.mit.edu/6.5840-golabs-2026`
 - 公開条件: 「コードを公開しない。GitHub に置くなら private にする」（https://pdos.csail.mit.edu/6.824/general.html）。課題コードのライセンスは未確認
+- AI ツール（2026-12-19 に general.html の Collaboration policy で確認）: 禁止の文はない。「AI に書かせると、その分 lab から学ぶことが減る」「提出したコードは全部、説明できることを求める」とある。本カリキュラムでは、エージェントが書いた解答を学習者が読んで説明できるようにする（解答は labs/ のみ）
 - 論文（講義順）: MapReduce, GFS, Paxos, Go, Raft (extended), Linearizability, ZooKeeper, 6.033 Ch.9, Spanner, Chain Replication, FaRM, IronFleet, Memcache at Facebook, On-demand Container Loading, Ray, SUNDR, Bitcoin, PBFT
 
 ### Stanford CS144 Computer Networking
